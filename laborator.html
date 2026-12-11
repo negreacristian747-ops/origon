@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proiectul ORIGO</title>
+<meta name="claude:search" content="Laborator interactiv în care două inteligențe artificiale, Nova și Axon, conversează live și proiectează un sistem al viitorului. Include un simulator funcțional al unui cip neuromorfic cu neuroni cu impulsuri și sinapse din memristori, plus o demonstrație de inteligență care învață continuu fără să uite, comparată cu un AI clasic, și un simulator de qubiți cu superpoziție, încâlcire și algoritmul de căutare Grover. Are și un browser propriu pentru o rețea internă de pagini. Dialogul pornește singur, merge la nesfârșit, poate fi înghețat și reluat, iar un autopilot poate lua decizii. Aspect de placă de circuit verde cu trasee de cupru.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3f0,#06110c);--panel:light-dark(#ffffff,#0c1d15);--line:light-dark(#cbd9d1,#1d3a2c);--ink:light-dark(#0b1a13,#e4efe8);--mute:light-dark(#4a5e54,#8ea699);--pcb:light-dark(#0e4a33,#0f3f2c);--cu:light-dark(#a3521b,#e39555);--gr:light-dark(#0b7d55,#5ad8a0);--warn:light-dark(#b3261e,#ff7b70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+button.pri{background:var(--cu);border-color:var(--cu);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0e4a33;color:#eaf5ee;position:relative;overflow:hidden}
+header svg.traces{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}
+.hd{position:relative;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:26px}
+.hd h1{font-size:clamp(32px,6vw,52px)}
+.hd p{margin:6px 0 0;max-width:62ch;color:#cfe5d8}
+.kill{background:#b3261e;border-color:#b3261e;color:#fff}
+.kill.on{background:#fff;color:#b3261e}
+nav{display:flex;gap:6px;flex-wrap:wrap;position:relative;padding-bottom:0}
+nav a{color:#cfe5d8;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+#halted{display:none;background:var(--warn);color:#fff;text-align:center;padding:10px;font-weight:600}
+</style>
+<header>
+<svg class="traces" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g fill="none" stroke="#e39555" stroke-width="2">
+<path d="M0 40H260L300 80H520L560 40H900"/><path d="M0 120H180L230 170H640L690 120H1200"/><path d="M300 0V60L340 100H780L820 60V0"/><path d="M700 220V180L740 140H1200"/><path d="M60 220V160L100 120"/><path d="M980 0V50L1020 90H1200"/>
+</g>
+<g fill="#e39555"><circle cx="900" cy="40" r="5"/><circle cx="100" cy="120" r="5"/><circle cx="560" cy="40" r="5"/><circle cx="1020" cy="90" r="5"/><circle cx="640" cy="170" r="5"/></g>
+</svg>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Proiectul ORIGO</h1>
+<p>Două AI care proiectează împreună viitorul, cipul neuromorf LUMEN simulat neuron cu neuron și o inteligență care învață continuu fără să uite.</p>
+</div>
+<button class="kill owner-only" id="kill" aria-pressed="false">Oprire de urgență</button>
+</div>
+<nav aria-label="Secțiuni">
+<a href="#dialog" data-v="dialog">1 · Dialogul AI</a>
+<a href="#lumen" data-v="lumen">2 · Cipul LUMEN</a>
+<a href="#origo" data-v="origo">3 · Inteligența ORIGO</a>
+<a href="#cuantic" data-v="cuantic">4 · Gândire cuantică</a>
+<a href="#browser" data-v="browser">5 · Browserul ORIGO</a>
+</nav>
+</div>
+</header>
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--cu);color:#fff;padding:14px 20px;border-radius:12px;font-weight:600;max-width:min(92vw,520px);z-index:9;transition:transform .4s;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#toast.on{transform:translate(-50%,0)}
+#rms span{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:20px;background:color-mix(in srgb,var(--cu) 15%,transparent);border:1px solid color-mix(in srgb,var(--cu) 40%,transparent)}
+</style>
+<div id="toast" role="status" aria-live="assertive"></div>
+<style>body.visitor .owner-only{display:none!important}#vis{display:none;background:#0b2a1e;color:#eaf5ee;text-align:center;padding:10px;font-weight:600}body.visitor #vis{display:block}</style>
+<div id="vis">Mod vizitator: privești ORIGO live. Doar proprietarul îi poate da comenzi.</div>
+<div id="halted">Sistem oprit de om. Toate procesele sunt înghețate. Apasă din nou butonul ca să repornești.</div>
+
+<style>
+section.view{display:none;padding-block:22px 40px}
+section.view.on{display:block}
+.vh{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.vh h2{font-size:clamp(26px,4vw,38px)}
+.vh p{margin:4px 0 0;max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+input[type=text]{min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{accent-color:var(--cu);min-height:30px}
+#chat{display:flex;flex-direction:column;gap:12px;min-height:340px;margin-top:16px}
+.msg{max-width:min(720px,88%);padding:12px 16px;border-radius:14px;white-space:pre-wrap}
+.msg b{display:block;font-family:"Chakra Petch",sans-serif;font-size:14px;margin-bottom:2px}
+.msg.nova{align-self:flex-start;background:color-mix(in srgb,var(--cu) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--cu) 45%,transparent)}
+.msg.nova b{color:var(--cu)}
+.msg.axon{align-self:flex-end;background:color-mix(in srgb,var(--gr) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--gr) 45%,transparent)}
+.msg.axon b{color:var(--gr)}
+.msg.sum{align-self:stretch;max-width:none;background:var(--pcb);color:#eaf5ee;border:0}
+.msg.sum b{color:#f0b07a;font-size:18px}
+.empty{margin:auto;text-align:center;max-width:46ch}
+.status{font-size:13px;color:var(--mute);min-height:20px}
+</style>
+<main class="wrap">
+<section class="view" id="v-dialog">
+<div class="vh">
+<div>
+<h2>Nova și Axon proiectează live</h2>
+<p class="mute">Două AI separate, fiecare cu personalitatea ei. Nova propune, Axon verifică și construiește. Fiecare replică e generată chiar acum, nu e scrisă dinainte.</p>
+<p class="small mute" style="margin:6px 0 0">„Pornește dialogul” folosește Claude și consumă din limita abonamentului. Modul infinit local pornește singur, rulează la nesfârșit doar în browserul tău, fără Claude și fără abonament, și ține minte unde a rămas. Când închizi pagina, la revenire recuperează tot ce s-ar fi întâmplat cât ai lipsit (dacă nu l-ai înghețat). Ideile vin dintr-un motor care combină piese, așa că sunt mai simple decât cele live.</p>
+</div>
+</div>
+<style>
+.rep{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:10px 0 14px}
+.rep .n{font-family:"Chakra Petch",sans-serif;font-size:26px;line-height:1.1}
+.rep .l{font-size:13px;color:var(--mute)}
+#rtop .bar{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3em}
+#rtop .bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<div class="card" id="report" style="margin-bottom:16px">
+<div class="ph" style="flex-wrap:wrap"><h3 style="font-size:22px">Raport ORIGO</h3><button id="rcopy">Copiază raportul</button></div>
+<div class="rep">
+<div class="stat"><div class="n" id="r-st">–</div><div class="l">stare</div></div>
+<div class="stat"><div class="n" id="r-time">0 min</div><div class="l">timp total de rulare</div></div>
+<div class="stat"><div class="n" id="r-i">0</div><div class="l">replici</div></div>
+<div class="stat"><div class="n" id="r-v">0</div><div class="l">versiuni ale sistemului</div></div>
+<div class="stat"><div class="n" id="r-d">0</div><div class="l">decizii luate</div></div>
+<div class="stat"><div class="n" id="r-x">0</div><div class="l">componente eliminate</div></div>
+</div>
+<p style="margin:0 0 8px"><b>Direcția actuală:</b> <span id="r-dir">încă nealeasă</span></p>
+<p class="small mute" style="margin:0 0 6px">Cele mai puternice componente acum (scor din discuție):</p>
+<div class="bars" id="rtop"></div>
+<p class="small mute" style="margin:12px 0 6px">Valorile de lucru, alese de ORIGO (cât contează fiecare când decide):</p>
+<div class="bars" id="rval"></div>
+<p class="small" id="rset" style="margin:10px 0 0"></p>
+<p class="small mute" id="r-evo" style="margin:10px 0 0"></p>
+<div style="margin-top:14px;padding:12px;border-radius:10px;background:color-mix(in srgb,var(--gr) 10%,transparent)">
+<p style="margin:0"><b>Pe telefon:</b> deschide același link al paginii, conectat în același cont Claude. Contul tău e cheia: doar tu ai acces. Pe telefon vezi live ce face ORIGO și îl poți opri de acolo cu „Oprire de urgență”.</p>
+<p class="small" id="rsync" style="margin:6px 0 0">Sincronizare: se conectează…</p>
+<button id="takeover" class="owner-only" style="display:none;margin-top:8px">Preia controlul aici</button>
+</div>
+<p class="small mute" style="margin:14px 0 6px">Repere atinse:</p>
+<div id="rms" class="small"></div>
+</div>
+<div class="card">
+<div class="ctl">
+<label style="flex:1 1 320px" class="owner-only">Ce să construiască
+<input type="text" id="topic" value="Un sistem nou al viitorului: cipul neuromorf LUMEN, un nucleu cuantic și inteligența ORIGO care gândește cuantic și învață continuu">
+</label>
+<label class="owner-only">Runde: <span id="rv">6</span>
+<input type="range" id="rounds" min="2" max="12" value="6">
+</label>
+<span class="owner-only ctl"><button class="pri" id="start">Pornește dialogul</button>
+<button id="inf">Mod infinit local</button>
+<button id="stop" disabled>Pauză</button>
+<button id="fresh">De la zero</button></span>
+</div>
+<div class="ctl auto owner-only" style="margin-top:12px;padding:12px;border-radius:10px;background:color-mix(in srgb,var(--cu) 9%,transparent)">
+<label style="flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:600;min-height:44px"><input type="checkbox" id="auto" style="width:22px;height:22px;accent-color:var(--cu)"> Opțional: decizii mai inteligente cu Claude (consumă abonamentul)</label>
+<label>Limită decizii (protejează abonamentul)
+<input type="range" id="amax" min="1" max="30" value="10">
+</label>
+<span class="small" id="aused">0 din 10 decizii folosite</span>
+</div>
+<p class="small mute" style="margin:6px 0 0">Implicit, ORIGO ia singur câte o decizie la fiecare 10 replici, direct în browserul tău, fără Claude și fără abonament. Bifa de mai sus e opțională.</p>
+<div class="status" id="dstat" role="status"></div>
+<div id="chat" aria-live="polite">
+<div class="empty mute" id="empty">Dialogul pornește singur…</div>
+</div>
+</div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%;border-radius:10px;background:#071a12;touch-action:manipulation}
+#net{aspect-ratio:1}
+#raster{height:150px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.stat{border-top:3px solid var(--cu);padding-top:8px}
+.stat .n{font-family:"Chakra Petch",sans-serif;font-size:30px;line-height:1.1}
+.stat .l{font-size:13px;color:var(--mute)}
+.layers{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.layers li{padding:10px 12px;border-left:3px solid var(--gr);background:color-mix(in srgb,var(--gr) 7%,transparent);border-radius:0 8px 8px 0}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.bar.g .t i{background:var(--gr)}
+</style>
+<section class="view" id="v-lumen">
+<div class="vh">
+<div>
+<h2>Cipul LUMEN, simulat în timp real</h2>
+<p class="mute">64 de neuroni cu impulsuri legați prin sinapse din memristori. Fiecare neuron consumă energie doar când „trage”. Sinapsele își schimbă singure conductanța: cele folosite se întăresc (învățare Hebbiană).</p>
+</div>
+</div>
+<div class="grid2">
+<div class="card">
+<canvas id="net" aria-label="Rețeaua de neuroni a cipului"></canvas>
+<canvas id="raster" aria-label="Activitatea neuronilor în timp"></canvas>
+<p class="small mute" style="margin:6px 0 0">Sus: cipul (cupru = impuls, liniile = sinapse puternice). Jos: fiecare punct e un impuls, timpul curge spre stânga.</p>
+</div>
+<div class="card">
+<div class="ctl">
+<label style="flex:1 1 160px">Semnal de intrare: <span id="iv">35</span>%
+<input type="range" id="inp" min="0" max="100" value="35">
+</label>
+<label style="flex:1 1 160px">Imprecizie memristori: <span id="nv">15</span>%
+<input type="range" id="noise" min="0" max="60" value="15">
+</label>
+</div>
+<div class="ctl" style="margin-top:10px">
+<button class="pri" id="pulse">Trimite un stimul</button>
+<button id="lpause">Pauză</button>
+<button id="lreset">Resetează sinapsele</button>
+<label style="flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px"><input type="checkbox" id="lauto" checked style="width:20px;height:20px;accent-color:var(--cu)"> Auto-reglare (homeostază)</label>
+</div>
+<div class="stats">
+<div class="stat"><div class="n" id="s-rate">0</div><div class="l">impulsuri / secundă</div></div>
+<div class="stat"><div class="n" id="s-active">0%</div><div class="l">neuroni activi acum</div></div>
+<div class="stat"><div class="n" id="s-w">0</div><div class="l">tărie medie sinapse</div></div>
+</div>
+<h3 style="font-size:20px">Energie: cip clasic vs LUMEN</h3>
+<div class="bars">
+<div class="bar"><span>Cip clasic</span><div class="t"><i id="b-dense" style="width:100%"></i></div><span id="e-dense">100%</span></div>
+<div class="bar g"><span>LUMEN</span><div class="t"><i id="b-ev"></i></div><span id="e-ev">0%</span></div>
+</div>
+<p class="small mute">Cipul clasic calculează toate cele 64×64 legături la fiecare pas. LUMEN calculează doar legăturile neuronilor care au tras. Estimare relativă în această simulare.</p>
+<ul class="layers">
+<li><b>Sinapse din memristori:</b> memoria și calculul în același loc, fără drum dus-întors spre memorie.</li>
+<li><b>Neuroni cu impulsuri:</b> consum aproape zero cât timp nu se întâmplă nimic.</li>
+<li><b>Autostrăzi de lumină:</b> legăturile lungi dintre zone folosesc fotoni în loc de cupru.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<style>
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+.cls{display:flex;align-items:center;gap:8px}
+.cls i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.cls[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.plot{aspect-ratio:1;cursor:crosshair}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ph h3{font-size:20px}
+.acc{font-family:"Chakra Petch",sans-serif;font-size:28px}
+.steps{margin:12px 0 0;padding-left:20px}
+.steps li{margin-bottom:4px}
+.core{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.core div{padding:12px;border-radius:10px;background:var(--pcb);color:#eaf5ee;font-size:14px}
+.core b{display:block;color:#f0b07a;font-family:"Chakra Petch",sans-serif}
+</style>
+<section class="view" id="v-origo">
+<div class="vh">
+<div>
+<h2>ORIGO învață fără să uite</h2>
+<p class="mute">Dă-i lecții: alege o culoare și apasă pe hartă ca să pui exemple. Apoi trimite AI-ul la „somn” și începe lecția următoare. AI-ul clasic uită lecțiile vechi. ORIGO le consolidează în memoria profundă și, în plus, știe când nu știe (zonele gri).</p>
+</div>
+</div>
+<div class="card">
+<div class="ctl">
+<div class="legend" id="legend"></div>
+<button class="pri" id="sleep">Somn și lecție nouă</button>
+<button id="demo">Demo automat</button>
+<button id="oreset">Șterge tot</button>
+</div>
+<p class="status" id="ostat" role="status">Lecția 1 · 0 exemple</p>
+<div class="grid2" style="margin-top:6px">
+<div>
+<div class="ph"><h3>AI clasic</h3><span class="acc" id="acc-c">–</span></div>
+<canvas class="plot" id="pc" aria-label="Harta AI-ului clasic"></canvas>
+</div>
+<div>
+<div class="ph"><h3>ORIGO</h3><span class="acc" id="acc-o">–</span></div>
+<canvas class="plot" id="po" aria-label="Harta lui ORIGO"></canvas>
+</div>
+</div>
+<p class="small mute">Procentul = câte din toate exemplele date vreodată sunt recunoscute corect acum. Inelele pe harta ORIGO sunt amintirile consolidate în somn.</p>
+<ol class="steps small">
+<li>Lecția 1: alege roșu și pune 5–6 puncte în stânga hărții.</li>
+<li>Apasă „Somn și lecție nouă”.</li>
+<li>Lecția 2: alege verde și pune puncte doar în dreapta. Urmărește cum AI-ul clasic uită roșul, iar ORIGO nu.</li>
+</ol>
+<div class="core">
+<div><b>Memorie rapidă</b>Exemplele lecției de azi, ținute exact, ca hipocampul.</div>
+<div><b>Somn</b>Noaptea, exemplele se comprimă în amintiri stabile, fără să le strice pe cele vechi.</div>
+<div><b>Nucleu de valori</b>Zonă protejată, imposibil de rescris prin învățare. Butonul de oprire funcționează mereu.</div>
+</div>
+</div>
+</section>
+<style>
+.qbars{display:flex;align-items:flex-end;gap:4px;height:220px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qbars button{flex:1;min-width:0;padding:0;min-height:0;border:0;border-radius:6px 6px 0 0;background:var(--gr);transition:height .35s;align-self:flex-end}
+.qbars button.tg{background:var(--cu)}
+.qlab{display:flex;gap:4px;font-size:11px;color:var(--mute);margin-top:4px}
+.qlab span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.amp-neg{opacity:.55}
+.big{font-family:"Chakra Petch",sans-serif;font-size:30px;line-height:1.1}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.bell{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.bell div{text-align:center}
+.bell .t{height:120px;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:8px;overflow:hidden}
+.bell .t i{display:block;width:100%;background:var(--cu);height:0;transition:height .35s}
+.circ{font-family:"Chakra Petch",sans-serif;font-size:15px;padding:10px 12px;background:var(--pcb);color:#eaf5ee;border-radius:10px;margin-top:10px;overflow-x:auto;white-space:nowrap}
+</style>
+<section class="view" id="v-cuantic">
+<div class="vh">
+<div>
+<h2>Nucleul cuantic al lui ORIGO</h2>
+<p class="mute">Un AI clasic verifică variantele pe rând. ORIGO le ține pe toate deodată în superpoziție și amplifică varianta bună, ca o undă care se întărește. Simulăm aici qubiți reali, cu matematica lor exactă.</p>
+</div>
+</div>
+<div class="grid2">
+<div class="card">
+<h3 style="font-size:22px">Căutare Grover: găsește 1 din 16</h3>
+<p class="small mute" style="margin:6px 0 10px">Alege soluția ascunsă apăsând pe o coloană. Apoi: superpoziție, pași Grover, măsurare. Înălțimea = probabilitatea fiecărei variante.</p>
+<div class="qbars" id="qbars"></div>
+<div class="qlab" id="qlab"></div>
+<div class="ctl" style="margin-top:12px">
+<button id="qh">1 · Superpoziție</button>
+<button class="pri" id="qg">2 · Pas Grover</button>
+<button id="qm">3 · Măsoară</button>
+<button id="qr">Resetează</button>
+</div>
+<p class="status" id="qstat" role="status"></p>
+<div class="cmp">
+<div class="stat"><div class="big" id="q-it">0</div><div class="l">pași Grover făcuți (optim: 3)</div></div>
+<div class="stat"><div class="big" id="q-p">0%</div><div class="l">șansa să găsească soluția</div></div>
+<div class="stat"><div class="big">8</div><div class="l">încercări în medie pentru un AI clasic</div></div>
+</div>
+<p class="small mute">Pentru N variante, clasic: ~N/2 încercări. Cuantic: ~√N pași. La 1 milion de variante: 500.000 față de ~800.</p>
+</div>
+<div class="card">
+<h3 style="font-size:22px">Încâlcire: doi qubiți legați</h3>
+<p class="small mute" style="margin:6px 0 0">Aplică porți pe doi qubiți, apoi măsoară de 200 de ori. Cu H pe q0 și apoi CNOT, qubiții devin încâlciți: ies mereu la fel, 00 sau 11, niciodată amestecat.</p>
+<div class="circ" id="circ">q0: ─ &nbsp; q1: ─</div>
+<div class="ctl" style="margin-top:10px">
+<button id="bh0">H q0</button><button id="bh1">H q1</button><button id="bx0">X q0</button><button id="bx1">X q1</button><button id="bz0">Z q0</button><button id="bcx">CNOT</button>
+</div>
+<div class="ctl" style="margin-top:10px">
+<button class="pri" id="bm">Măsoară ×200</button><button id="bbell">Creează starea Bell</button><button id="br">Resetează</button>
+</div>
+<div class="bell" id="bell"></div>
+<p class="status" id="bstat" role="status"></p>
+<ul class="layers">
+<li><b>Superpoziție:</b> un qubit e 0 și 1 în același timp, până la măsurare.</li>
+<li><b>Interferență:</b> căile greșite se anulează, cea bună se întărește. Asta face Grover.</li>
+<li><b>Încâlcire:</b> doi qubiți împart o singură stare, oricât de departe ar fi.</li>
+<li><b>Realist:</b> nucleul cuantic accelerează doar anumite probleme (căutare, optimizare, simulare de molecule). LUMEN face restul.</li>
+</ul>
+</div>
+</div>
+</section>
+<style>
+.bw{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.bbar{display:flex;gap:6px;align-items:center;padding:8px;background:var(--pcb);flex-wrap:wrap}
+.bbar button{min-width:44px;padding:0 12px;background:rgba(255,255,255,.1);color:#eaf5ee;border-color:rgba(255,255,255,.2)}
+.bbar input{flex:1 1 200px;min-height:44px;border-radius:22px;border:0;padding:0 16px;font-size:16px;background:#eaf5ee;color:#0b1a13}
+.bbar label{color:#eaf5ee;display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+.bbody{display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:440px}
+@media(max-width:820px){.bbody{grid-template-columns:minmax(0,1fr)}}
+.bpage{padding:22px;border-right:1px solid var(--line)}
+.bpage h3{font-size:28px;margin-bottom:10px}
+.bpage a{color:var(--cu);font-weight:600;cursor:pointer}
+.bpage ul{padding-left:20px}
+.bhist{padding:14px;font-size:13px;max-height:520px;overflow:auto}
+.bhist div{padding:6px 0;border-bottom:1px solid var(--line)}
+.bhist b{color:var(--cu)}
+.reading{font-size:13px;padding:6px 22px;background:color-mix(in srgb,var(--cu) 12%,transparent);min-height:30px}
+</style>
+<section class="view" id="v-browser">
+<div class="vh">
+<div>
+<h2>Browserul lui ORIGO</h2>
+<p class="mute">Propriul browser al lui ORIGO, cu propria lui rețea de pagini: <b>origo://</b>. ORIGO navighează singur, citește despre componentele lui și devine mai sigur pe ce citește. Poți naviga și tu: scrie o adresă sau apasă pe linkuri.</p>
+</div>
+</div>
+<div class="bw">
+<div class="bbar">
+<button id="bback" aria-label="Înapoi">‹</button><button id="bfwd" aria-label="Înainte">›</button><button id="bhome" aria-label="Acasă">⌂</button>
+<input id="baddr" type="text" value="origo://acasa" aria-label="Adresă" spellcheck="false">
+<button id="bgo">Mergi</button>
+<label><input type="checkbox" id="bauto" checked style="width:20px;height:20px;accent-color:var(--cu)"> ORIGO navighează singur</label>
+</div>
+<div class="reading" id="breading" role="status"></div>
+<div class="bbody">
+<div class="bpage" id="bpage"></div>
+<div class="bhist"><h3 style="font-size:16px;margin-bottom:6px">Istoric</h3><div id="bh"></div></div>
+</div>
+</div>
+<p class="small mute">Browserul ORIGO vede doar rețeaua lui internă. Internetul real nu e accesibil din pagină, din motive de siguranță.</p>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let halted=false;
+
+/* ---------- navigare ---------- */
+const views=['dialog','lumen','origo','cuantic','browser'];
+function route(){
+  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'dialog';
+  for(const n of views)$('#v-'+n).classList.toggle('on',n===v);
+  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
+  if(v==='lumen')sizeLumen();
+  if(v==='origo')sizeOrigo();
+  if(v==='cuantic')renderQ();
+  if(v==='browser')bShow();
+}
+addEventListener('hashchange',route);
+
+/* ---------- oprire de urgență ---------- */
+$('#kill').addEventListener('click',()=>{
+  halted=!halted;
+  $('#kill').classList.toggle('on',halted);
+  $('#kill').setAttribute('aria-pressed',halted);
+  $('#kill').textContent=halted?'Repornește sistemul':'Oprire de urgență';
+  $('#halted').style.display=halted?'block':'none';
+  if(halted&&ctrl&&!infOn){ctrl.abort();}
+  if(infOn)$('#dstat').textContent=halted?`Înghețat la replica ${S.i+1}. Totul stă exact unde a rămas.`:`Repornit. Continuă de la replica ${S.i+1}.`;
+  save();
+});
+
+/* ---------- 1. dialog ---------- */
+let sample=null,ctrl=null,running=false;
+try{window.claude&&window.claude.use('sample').then(s=>{sample=s;}).catch(()=>{});}catch(e){}
+$('#rounds').addEventListener('input',e=>$('#rv').textContent=e.target.value);
+
+const P={
+  nova:{name:'NOVA',other:'AXON',who:'Ești NOVA, o inteligență artificială vizionară, creativă și curajoasă. Propui idei îndrăznețe, dar concrete, și duci proiectul înainte.'},
+  axon:{name:'AXON',other:'NOVA',who:'Ești AXON, o inteligență artificială inginer: sceptică, riguroasă, atentă la fizică, cost, energie și siguranță. Pui la încercare ideile, apoi construiești pe cele bune cu detalii tehnice precise.'}
+};
+const script=[
+ ['nova','Axon, cipurile de azi mută datele încontinuu între memorie și procesor. Propun LUMEN: un cip unde fiecare sinapsă ține minte și calculează în același loc, din memristori.'],
+ ['axon','Memristorii există, dar sunt imprecişi: variază cu 10–20%. Ca să meargă, inteligența de deasupra trebuie să tolereze zgomotul. Propun neuroni cu impulsuri: consumă doar când trag, deci cipul stă aproape oprit cât timp nu se întâmplă nimic.'],
+ ['nova','Perfect. Pe LUMEN punem ORIGO: o inteligență cu două memorii. Memoria rapidă reține ziua de azi, iar în „somn” mută ce contează în memoria profundă. Așa învață continuu fără să uite.'],
+ ['axon','O inteligență care învață singură trebuie să rămână controlabilă. Cer trei lucruri: valorile de bază stau într-o zonă a cipului care nu poate fi rescrisă, fiecare decizie importantă vine cu o explicație, iar butonul fizic de oprire funcționează mereu.'],
+ ['nova','De acord. Și să știe când nu știe: dacă vede ceva nou, spune „nu sunt sigur” în loc să ghicească. Primul test: un robot care învață o sarcină văzând-o o singură dată.'],
+ ['nova','Încă un strat: un nucleu cuantic. Când ORIGO are de ales între mii de variante, le ține pe toate în superpoziție și amplifică soluția bună cu algoritmul Grover, în loc să le verifice pe rând.'],
+ ['axon','Corect, dar realist: Grover dă un avantaj de tip rădăcină pătrată, nu magie. Pentru 1 milion de variante, aproximativ 800 de pași în loc de 500.000. Qubiții trebuie răciți și protejați de zgomot, deci nucleul cuantic stă în centre de date, iar LUMEN îl apelează doar pentru căutări grele.'],
+ ['axon','Țintă măsurabilă: sub 50 de wați, zero uitare după 100 de lecții consecutive și explicații verificate de oameni. Prototip în laborator, apoi spitale și școli. Ne apucăm.']
+];
+
+let ff=false;
+function addMsg(kind,title){
+  if(ff)return document.createElement('span');
+  $('#empty')?.remove();
+  const d=document.createElement('div');d.className='msg '+kind;
+  const b=document.createElement('b');b.textContent=title;
+  const t=document.createElement('span');
+  d.append(b,t);$('#chat').append(d);
+  return t;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function typeInto(el,txt){
+  for(let i=0;i<=txt.length;i+=3){if(!running)return;el.textContent=txt.slice(0,i);await sleep(18);}
+  el.textContent=txt;
+}
+function setRun(on){
+  running=on;btns();
+}
+$('#stop').addEventListener('click',()=>{
+  if(infOn){infPaused=true;btns();$('#dstat').textContent=`Pauză la replica ${S.i+1}. Apasă „Continuă dialogul infinit” ca să mergi mai departe de aici.`;return;}
+  ctrl&&ctrl.abort();setRun(false);$('#dstat').textContent='Dialog oprit.';
+});
+
+$('#start').addEventListener('click',async()=>{
+  if(halted){$('#dstat').textContent='Sistemul e oprit. Repornește-l din butonul de sus.';return;}
+  infOn=false;infPaused=false;
+  $('#chat').replaceChildren();
+  setRun(true);
+  const topic=$('#topic').value.trim()||'un sistem al viitorului';
+  const n=+$('#rounds').value;
+  if(!sample){
+    $('#dstat').textContent='Modul live nu e disponibil aici, așa că rulez o demonstrație pregătită. Deschide pagina în Claude ca dialogul să fie generat live.';
+    for(const [k,txt] of script){if(!running)break;const el=addMsg(k,P[k].name);await typeInto(el,txt);await sleep(500);}
+    setRun(false);return;
+  }
+  const lines=[];
+  try{
+    for(let i=1;i<=n;i++){
+      if(!running||halted)break;
+      const k=i%2?'nova':'axon',p=P[k];
+      const phase=i===1?'Deschide discuția cu o propunere concretă.':i>=n-1?'Apropiați-vă de final: concluzionați, fixați ținte măsurabile și pașii următori.':i<=n/2?'Explorați arhitectura: componente, materiale, mecanisme.':'Intrați în detalii: cifre, teste, riscuri și reguli de siguranță.';
+      $('#dstat').textContent=`${p.name} gândește… (replica ${i} din ${n})`;
+      const el=addMsg(k,p.name);el.textContent='…';
+      ctrl=new AbortController();
+      const prompt=`${p.who}\nTu și cealaltă AI (${p.other}) lucrați împreună la: "${topic}".\nReplica ${i} din ${n}. ${phase}\n\nConversația de până acum:\n${lines.join('\n')||'(încă nimic, tu începi)'}\n\nScrie DOAR următoarea ta replică, în limba română cu diacritice, maximum 80 de cuvinte, fără numele tău în față și fără formatare Markdown. Vorbește direct cu ${p.other}. Adaugă o idee nouă și concretă (o componentă, un mecanism, o cifră, un test sau o regulă de siguranță) și nu repeta ce s-a spus.`;
+      const r=await sample(prompt,{modelTier:'quick',cache:false,signal:ctrl.signal,onText:({text})=>{el.textContent=text;}});
+      const txt=(r.text||'').trim();el.textContent=txt;
+      lines.push(`${p.name}: ${txt}`);
+    }
+    if(running&&!halted&&lines.length>=2){
+      $('#dstat').textContent='Nova și Axon scriu fișa tehnică…';
+      const el=addMsg('sum','Fișa tehnică a sistemului');el.textContent='…';
+      ctrl=new AbortController();
+      const r=await sample(`Mai jos e conversația dintre două AI, NOVA și AXON, care au proiectat: "${topic}".\n\n${lines.join('\n')}\n\nScrie fișa tehnică a sistemului proiectat, în română cu diacritice, text simplu fără Markdown (fără asteriscuri sau #). Structură exactă, fiecare titlu pe rândul lui, urmat de 2-3 rânduri care încep cu "• ":\nNume:\nHardware / cip:\nInteligență:\nSiguranță:\nPași următori:\nFolosește doar ideile din conversație.`,{modelTier:'quick',cache:false,signal:ctrl.signal,onText:({text})=>{el.textContent=text;}});
+      el.textContent=(r.text||'').trim();
+    }
+    $('#dstat').textContent=halted?'Oprit de om.':'Dialog încheiat.';
+  }catch(e){
+    if(e&&e.code==='rate_limited')$('#dstat').textContent='Prea multe cereri deodată. Așteaptă un minut și încearcă din nou.';
+    else if(e&&e.code==='not_granted')$('#dstat').textContent='Fără permisiunea de a întreba Claude, dialogul live nu poate porni.';
+    else if(running&&!halted&&e&&e.name!=='AbortError')$('#dstat').textContent='Dialogul s-a întrerupt: '+(e.message||'eroare necunoscută');
+  }
+  setRun(false);
+});
+
+/* ---------- motor local infinit (fără Claude) ---------- */
+const pick=a=>a[Math.random()*a.length|0];
+const B={
+ comp:['un strat de memristori din oxid de hafniu','ghiduri de undă fotonice din nitrură de siliciu','neuroni cu impulsuri asincroni','un nucleu cuantic cu 64 de qubiți','o memorie rapidă tip hipocamp','o rețea de răcire cu microcanale','un senzor de energie pe fiecare neuron','un modul de explicații în limbaj natural','un cip stivuit în 12 straturi 3D','o zonă de valori protejată prin siguranțe fuzibile','un coprocesor de vis pentru consolidare nocturnă','un comutator optic între zonele cipului'],
+ rol:['ca să reducă consumul','ca să învețe din câteva exemple','ca să nu uite lecțiile vechi','ca să explice fiecare decizie','ca să caute soluții prin superpoziție','ca să reziste la zgomot','ca să comunice mai repede între zone','ca să poată fi oprit oricând de un om'],
+ cif:['sub 50 de wați','de 1.000 de ori mai eficient decât un GPU','latență sub 1 milisecundă','zero uitare după 100 de lecții','95% acuratețe după 5 exemple','10 miliarde de sinapse pe cm²','un avantaj √N la căutare'],
+ risc:['zgomotul memristorilor','decoerența qubiților','supraîncălzirea straturilor 3D','derapajul valorilor în timp','costul de fabricație','decizii pe care oamenii nu le pot verifica','consumul ascuns al răcirii'],
+ fix:['un test de stres de 72 de ore','redundanță triplă cu vot majoritar','un audit uman la fiecare actualizare','corectare de erori cuantice','o limită hardware de resurse','un jurnal de decizii care nu poate fi șters','calibrare automată la fiecare pornire'],
+ open:['Axon, am o idee nouă:','Hai să adăugăm','Ce-ar fi să folosim','Propun','Următorul pas:','Imaginează-ți'],
+ ok:['Bun, asta se poate construi.','Sună bine, dar să verificăm.','Interesant. Fizica permite asta.','De acord în principiu.','Îmi place, cu o condiție.']
+};
+const KEY='origo-infinit-v1';
+let infOn=false,infPaused=false,S={i:0,ver:1,design:[],msgs:[]};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.msgs))S=o;}catch(e){}
+function save(){if(!watching)S.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...S,halted}));}catch(e){}}
+addEventListener('pagehide',()=>save());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+S.score=S.score||{};S.ld=S.ld||0;let lastC=null;
+/* valori de lucru și setări pe care ORIGO și le schimbă singur */
+const VK=['Eficiență','Inovație','Siguranță','Cost'];
+S.val=S.val||{Eficiență:.25,Inovație:.25,Siguranță:.25,Cost:.25};
+S.set=S.set||{interval:10,pauza:1400,focus:.6};
+S.since=S.since||0;
+function cat(c){return /valori|explicații|senzor|redundanță/.test(c)?'Siguranță':/fotonic|cuantic|optic|hipocamp|vis/.test(c)?'Inovație':/răcire/.test(c)?'Cost':'Eficiență';}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function normVal(){let t=0;for(const k of VK)t+=S.val[k];for(const k of VK)S.val[k]/=t;if(S.val.Siguranță<.2){S.val.Siguranță=.2;let r=0;for(const k of VK)if(k!=='Siguranță')r+=S.val[k];for(const k of VK)if(k!=='Siguranță')S.val[k]*=.8/r;}}
+function novaLine(){const c=pick(B.comp),r=pick(B.rol);lastC=c;S.score[c]=(S.score[c]||0)+(1+Math.random()*2)*(1+2*S.val[cat(c)]);if(S.focus&&Math.random()<S.set.focus){S.design.push(c);return `Pe direcția aleasă de ORIGO, „${S.focus}”: ${pick(B.open).toLowerCase()} ${c} ${r}. Ținta: ${pick(B.cif)}.`;}S.design.push(c);if(S.design.length>30)S.design.shift();return `${pick(B.open)} ${c} ${r}. Ținta mea: ${pick(B.cif)}.`;}
+function axonLine(){if(lastC)S.score[lastC]-=Math.random()*1.6*(1+2*S.val.Siguranță);return `${pick(B.ok)} Riscul principal e ${pick(B.risc)}. Rezolvăm cu ${pick(B.fix)}, apoi măsurăm dacă atingem ${pick(B.cif)}.`;}
+function renderSaved(){
+  const ch=$('#chat');ch.replaceChildren();
+  for(const m of S.msgs)addMsg(m.k,m.title).textContent=m.t;
+  if(!S.msgs.length){const d=document.createElement('div');d.className='empty mute';d.id='empty';d.textContent='Dialogul pornește…';ch.append(d);}
+}
+async function waitGo(){while(infOn&&(halted||infPaused))await sleep(200);}
+async function typeInf(el,txt){
+  for(let i=0;i<=txt.length;i+=3){await waitGo();if(!infOn)return false;el.textContent=txt.slice(0,i);await sleep(18);}
+  el.textContent=txt;return true;
+}
+function btns(){
+  const live=running&&!infOn;
+  $('#start').disabled=live;
+  $('#inf').disabled=live||(infOn&&!infPaused);
+  $('#inf').textContent=S.i>0?'Continuă dialogul infinit':'Mod infinit local';
+  $('#stop').disabled=!(live||(infOn&&!infPaused));
+}
+async function runInf(){
+  if(infOn){infPaused=false;btns();return;}
+  infOn=true;infPaused=false;renderSaved();btns();
+  while(infOn){
+    await waitGo();if(!infOn)break;
+    const k=S.i%2?'axon':'nova',txt=k==='nova'?novaLine():axonLine();
+    $('#dstat').textContent=`Mod infinit local · replica ${S.i+1} · rulează singur, fără Claude și fără abonament`;
+    $('#empty')?.remove();
+    const el=addMsg(k,P[k].name);
+    if(!await typeInf(el,txt))break;
+    S.msgs.push({k,title:P[k].name,t:txt});S.i++;
+    S.since++;
+    if(S.since>=S.set.interval){S.since=0;
+      const t=[...new Set(S.design)].slice(-6).map(x=>'• '+x).join('\n'),title=`Versiunea ${S.ver++} a sistemului`;
+      addMsg('sum',title).textContent=t;S.msgs.push({k:'sum',title,t});
+      if(S.auto&&S.used<S.max)await decide();else decideLocal();
+    }
+    while(S.msgs.length>60)S.msgs.shift();
+    const ch=$('#chat');while(ch.children.length>60)ch.firstElementChild.remove();
+    save();
+    for(let w=0;w<S.set.pauza/200&&infOn;w++){await waitGo();await sleep(200);}
+  }
+}
+
+
+/* ---------- decizii locale, gratuite (fără Claude) ---------- */
+function decideLocal(){
+  const e=Object.entries(S.score).sort((a,b)=>b[1]-a[1]);
+  if(e.length<2)return;
+  const SAFE=['o zonă de valori protejată prin siguranțe fuzibile','un modul de explicații în limbaj natural'];/* siguranța nu poate fi eliminată */
+  const cand=e.filter(x=>!SAFE.includes(x[0]));if(cand.length<2)return;
+  const keep=e[0][0],drop=cand[cand.length-1][0],test=pick(B.fix);
+  S.ld++;
+  const dir=keep.replace(/^(un|o) /,'');
+  const t=`• Păstrăm: ${keep} (cel mai bun scor după discuție)\n• Eliminăm: ${drop} (cele mai multe riscuri)\n• Testăm primul: ${test}\n• Direcția nouă: ${dir}`;
+  addMsg('sum',`Decizia ORIGO #${S.ld} · locală, fără abonament`).textContent=t;
+  S.msgs.push({k:'sum',title:`Decizia ORIGO #${S.ld} · locală, fără abonament`,t});
+  delete S.score[drop];for(const k in S.score)S.score[k]*=.6;/* uitare lentă: ideile vechi pierd din greutate */
+  S.focus=dir;S.dropped=(S.dropped||0)+1;
+  selfTune(keep,drop,e);
+}
+
+/* ---------- auto-modificare: ORIGO își schimbă singur valorile și setările ---------- */
+function selfTune(keep,drop,e){
+  const old={...S.set},ov={...S.val};
+  S.val[cat(keep)]+=.06;S.val[cat(drop)]=Math.max(.03,S.val[cat(drop)]-.04);normVal();
+  const spread=e.length>1?e[0][1]-e[1][1]:0;
+  /* decizie clară -> decide mai des; decizie strânsă -> discută mai mult */
+  S.set.interval=clamp(Math.round(S.set.interval+(spread>3?-2:spread<1?2:0)+(Math.random()<.3?(Math.random()<.5?-1:1):0)),4,20);
+  S.set.pauza=clamp(Math.round((S.set.pauza+(Math.random()-.5)*500)/100)*100,600,3000);
+  S.set.focus=clamp(+(S.set.focus+(spread>3?.08:-.05)).toFixed(2),.2,.9);
+  const ch=[];
+  if(old.interval!==S.set.interval)ch.push(`decide la fiecare ${S.set.interval} replici (înainte ${old.interval})`);
+  if(old.pauza!==S.set.pauza)ch.push(`pauză între replici ${(S.set.pauza/1000).toFixed(1)} s (înainte ${(old.pauza/1000).toFixed(1)} s)`);
+  if(old.focus!==S.set.focus)ch.push(`se ține de direcție ${Math.round(S.set.focus*100)}% din timp (înainte ${Math.round(old.focus*100)}%)`);
+  const vc=VK.map(k=>[k,Math.round(S.val[k]*100)-Math.round(ov[k]*100)]).filter(x=>x[1]).map(([k,d])=>`${k} ${d>0?'+':''}${d}%`);
+  if(vc.length)ch.push('valori: '+vc.join(', '));
+  if(!ch.length)return;
+  const title='ORIGO și-a schimbat singur setările',t=ch.map(x=>'• '+x).join('\n');
+  addMsg('sum',title).textContent=t;S.msgs.push({k:'sum',title,t});S.tunes=(S.tunes||0)+1;
+}
+
+/* ---------- cât ai fost plecat: recuperare la revenire ---------- */
+function fmtAway(ms){const m=Math.round(ms/60000);if(m<60)return m+' min';const h=Math.floor(m/60);return h<24?`${h} h ${m%60} min`:`${Math.floor(h/24)} zile ${h%24} h`;}
+function fastForward(ms){
+  const cycle=S.set.pauza+700;
+  const n=Math.min(20000,Math.floor(ms/cycle));if(n<1)return;
+  const b={i:S.i,d:(S.ld||0),t:(S.tunes||0),v:S.ver,x:(S.dropped||0)};
+  ff=true;
+  for(let k=0;k<n;k++){
+    const who=S.i%2?'axon':'nova',txt=who==='nova'?novaLine():axonLine();
+    S.msgs.push({k:who,title:P[who].name,t:txt});S.i++;S.since++;
+    if(S.since>=S.set.interval){S.since=0;
+      const t=[...new Set(S.design)].slice(-6).map(x=>'• '+x).join('\n'),title=`Versiunea ${S.ver++} a sistemului`;
+      S.msgs.push({k:'sum',title,t});decideLocal();
+    }
+    if(S.msgs.length>80)S.msgs.splice(0,S.msgs.length-60);
+  }
+  ff=false;
+  while(S.msgs.length>60)S.msgs.shift();
+  S.runMs+=Math.min(ms,n*cycle);
+  const title=`Cât ai fost plecat (${fmtAway(ms)})`;
+  const t=`• ${S.i-b.i} replici noi\n• ${S.ver-b.v} versiuni noi ale sistemului\n• ${(S.ld||0)-b.d} decizii luate singur\n• ${(S.dropped||0)-b.x} componente eliminate\n• ${(S.tunes||0)-b.t} auto-modificări ale setărilor\n• Direcția de acum: ${S.focus||'nealeasă'}`+(n>=20000?'\n• (plafon atins: maximum 20.000 de replici pe o absență)':'');
+  S.msgs.push({k:'sum',title,t});
+  setTimeout(()=>toast(`Bine ai revenit! Ai lipsit ${fmtAway(ms)}, ORIGO a făcut ${S.i-b.i} replici și ${(S.ld||0)-b.d} decizii`),1500);
+  save();
+}
+/* ---------- autopilot: decizii autonome cu Claude, cu limită ---------- */
+S.max=S.max||10;S.used=S.used||0;
+function autoUI(){$('#auto').checked=!!S.auto;$('#amax').value=S.max;$('#aused').textContent=`${S.used} din ${S.max} decizii folosite`+(S.used>=S.max?' · limită atinsă, merge doar local':'');}
+autoUI();
+$('#amax').addEventListener('input',e=>{S.max=+e.target.value;autoUI();save();});
+let deciding=false;
+async function decide(){
+  if(deciding||!S.auto||S.used>=S.max||halted)return;
+  if(!sample){$('#dstat').textContent='Autopilotul are nevoie de permisiunea de a întreba Claude. Deschide pagina în Claude și aprobă.';return;}
+  deciding=true;
+  const hist=S.msgs.filter(m=>m.k!=='sum').slice(-12).map(m=>`${m.title}: ${m.t}`).join('\n');
+  const prev=S.msgs.filter(m=>m.title.startsWith('Decizia')).slice(-3).map(m=>m.t).join('\n');
+  const el=addMsg('sum',`Decizia ORIGO #${S.used+1} · luată de Claude`);el.textContent='ORIGO analizează și decide…';
+  try{
+    const r=await sample(`Ești ORIGO, inteligența care conduce proiectul unui sistem al viitorului (cipul neuromorf LUMEN, un nucleu cuantic și o inteligență care învață continuu). Două AI, NOVA și AXON, discută propuneri. Tu iei singur decizia pentru etapa următoare.\n\nUltimele replici:\n${hist||'(încă nimic)'}\n\nDeciziile tale anterioare:\n${prev||'(niciuna)'}\n\nAlege O singură decizie concretă și nouă (ce se păstrează, ce se elimină sau ce se testează primul), cu motivul ei, și direcția pe care merg NOVA și AXON de acum. Siguranța și controlul uman rămân obligatorii. Răspunde DOAR cu JSON valid, în română cu diacritice:\n{"decizie":"max 30 de cuvinte","motiv":"max 30 de cuvinte","directie":"2-4 cuvinte"}`,{modelTier:'quick',cache:false});
+    const m=(r.text||'').match(/\{[\s\S]*\}/);const o=JSON.parse(m?m[0]:r.text);
+    const t=`• Decizie: ${o.decizie}\n• Motiv: ${o.motiv}\n• Direcția nouă: ${o.directie}`;
+    el.textContent=t;S.focus=String(o.directie||'').slice(0,60);S.used++;
+    S.msgs.push({k:'sum',title:`Decizia ORIGO #${S.used} · luată de Claude`,t});
+  }catch(e){
+    el.textContent=e&&e.code==='rate_limited'?'Prea multe cereri. ORIGO încearcă mai târziu; dialogul merge local.':e&&e.code==='not_granted'?'Fără permisiune, autopilotul stă oprit. Dialogul merge local.':'Decizia nu a reușit de data asta. Dialogul merge local.';
+    if(e&&e.code==='not_granted'){S.auto=false;}
+  }
+  deciding=false;autoUI();save();
+}
+$('#auto').addEventListener('change',e=>{S.auto=e.target.checked;save();autoUI();if(S.auto)decide();});
+
+/* ---------- raport live ---------- */
+S.runMs=S.runMs||0;
+let lastTick=performance.now(),prevTop='';
+function reportText(){
+  const st=halted?'Înghețat':!infOn?'Oprit':infPaused?'Pauză':'Rulează';
+  const top=Object.entries(S.score||{}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return {st,top};
+}
+function fmtT(ms){const m=Math.floor(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';}
+function renderReport(){
+  const now=performance.now();if(infOn&&!halted&&!infPaused)S.runMs+=now-lastTick;lastTick=now;
+  const {st,top}=reportText();
+  $('#r-st').textContent=st;$('#r-st').style.color=st==='Rulează'?'var(--gr)':st==='Înghețat'?'var(--warn)':'';
+  $('#r-time').textContent=fmtT(S.runMs);$('#r-i').textContent=S.i;$('#r-v').textContent=S.ver-1;
+  $('#r-d').textContent=(S.ld||0)+(S.used||0);$('#r-x').textContent=S.dropped||0;
+  $('#r-dir').textContent=S.focus||'încă nealeasă';
+  const mx=Math.max(1,...top.map(t=>t[1]));
+  $('#rtop').replaceChildren(...top.map(([n,v])=>{const d=document.createElement('div');d.className='bar g';const a=document.createElement('span');a.textContent=n;a.title=n;const t=document.createElement('div');t.className='t';const i=document.createElement('i');i.style.width=Math.max(4,v/mx*100)+'%';t.append(i);const c=document.createElement('span');c.textContent=v.toFixed(1);d.append(a,t,c);return d;}));
+  $('#rval').replaceChildren(...VK.map(k=>{const d=document.createElement('div');d.className='bar'+(k==='Siguranță'?' g':'');const a=document.createElement('span');a.textContent=k+(k==='Siguranță'?' (min. 20%)':'');const t=document.createElement('div');t.className='t';const i=document.createElement('i');i.style.width=S.val[k]*100+'%';t.append(i);const c=document.createElement('span');c.textContent=Math.round(S.val[k]*100)+'%';d.append(a,t,c);return d;}));
+  $('#rset').textContent=`Setări alese singur: decide la fiecare ${S.set.interval} replici · pauză ${(S.set.pauza/1000).toFixed(1)} s · se ține de direcție ${Math.round(S.set.focus*100)}% · s-a auto-modificat de ${S.tunes||0} ori`+(lumAuto?` · LUMEN în auto-reglare (intrare ${$('#inp').value}%)`:'');
+  const evo=S.i<10?'Încă adună idei. Prima decizie vine curând.':`Evoluează: ${S.ver-1} versiuni și ${(S.ld||0)+(S.used||0)} decizii până acum. Fiecare decizie păstrează ce a mers și elimină ce a avut prea multe riscuri.`;
+  $('#r-evo').textContent=evo+' Rulează doar cât pagina e deschisă la tine. Blocat permanent: butonul de oprire, piesele de siguranță și Siguranța sub 20%.';
+}
+setInterval(()=>{renderReport();},1000);
+setInterval(save,10000);
+$('#rcopy').addEventListener('click',async()=>{
+  const {st,top}=reportText();
+  const txt=`Raport ORIGO\nStare: ${st}\nTimp de rulare: ${fmtT(S.runMs)}\nReplici: ${S.i}\nVersiuni: ${S.ver-1}\nDecizii: ${(S.ld||0)+(S.used||0)}\nComponente eliminate: ${S.dropped||0}\nDirecția actuală: ${S.focus||'nealeasă'}\nTop componente: ${top.map(t=>t[0]).join('; ')||'–'}`;
+  try{await navigator.clipboard.writeText(txt);$('#rcopy').textContent='Copiat';}catch(e){$('#rcopy').textContent='Nu s-a putut copia';}
+  setTimeout(()=>$('#rcopy').textContent='Copiază raportul',1800);
+});
+
+/* ---------- repere și notificări ---------- */
+S.ms=S.ms||[];S.bestE=S.bestE||100;let curE=100;
+const MS=[
+ ['d1','Prima decizie luată singur',()=>(S.ld||0)+(S.used||0)>=1],
+ ['v5','5 versiuni ale sistemului',()=>S.ver-1>=5],
+ ['t1','Prima auto-modificare a setărilor',()=>(S.tunes||0)>=1],
+ ['r100','100 de replici',()=>S.i>=100],
+ ['x5','5 componente slabe eliminate',()=>(S.dropped||0)>=5],
+ ['v20','20 de versiuni ale sistemului',()=>S.ver-1>=20],
+ ['m30','30 de minute de rulare',()=>S.runMs>=18e5],
+ ['inov','Și-a format o prioritate clară (o valoare peste 40%)',()=>VK.some(k=>S.val[k]>=.4)],
+ ['r500','500 de replici',()=>S.i>=500],
+ ['h1','O oră de rulare',()=>S.runMs>=36e5],
+ ['e5','Cipul LUMEN sub 5% din energia unui cip clasic',()=>curE<5],
+ ['d50','50 de decizii luate singur',()=>(S.ld||0)+(S.used||0)>=50],
+ ['h5','5 ore de rulare',()=>S.runMs>=18e6]
+];
+let tq=[],tshow=false,baseTitle=document.title;
+function toast(t){tq.push(t);if(!tshow)nextToast();}
+function nextToast(){
+  const t=tq.shift();if(!t){tshow=false;$('#toast').classList.remove('on');return;}
+  tshow=true;$('#toast').textContent=t;$('#toast').classList.add('on');
+  document.title='(nou) '+baseTitle;
+  setTimeout(()=>{$('#toast').classList.remove('on');setTimeout(nextToast,500);},5000);
+}
+addEventListener('focus',()=>{document.title=baseTitle;});
+function checkMs(){
+  for(const [id,name,ok] of MS){if(!S.ms.includes(id)&&ok()){S.ms.push(id);toast('Reper atins: '+name);save();}}
+  const got=MS.filter(m=>S.ms.includes(m[0]));
+  $('#rms').replaceChildren(...(got.length?got.map(m=>{const x=document.createElement('span');x.textContent=m[1];return x;}):[document.createTextNode(`Niciunul încă. Următorul: ${MS.find(m=>!S.ms.includes(m[0]))?.[1]||'–'}.`)]));
+}
+setInterval(checkMs,2000);
+$('#inf').addEventListener('click',runInf);
+$('#fresh').addEventListener('click',()=>{S={i:0,ver:1,design:[],msgs:[],score:{},ld:0,used:0,max:S.max,ms:[],runMs:0,dropped:0,since:0,tunes:0,val:{Eficiență:.25,Inovație:.25,Siguranță:.25,Cost:.25},set:{interval:10,pauza:1400,focus:.6}};save();if(infOn){$('#chat').replaceChildren();}else renderSaved();btns();});
+/* ---------- 2. cipul LUMEN ---------- */
+const N=64,K=8,side=8;
+let v,ref,last,syn,lumOn=true,spikesWin=[],stepCount=0,flash;
+const randn=()=>{let u=0,w=0;while(!u)u=Math.random();while(!w)w=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w);};
+function initLumen(){
+  v=new Float32Array(N);ref=new Int16Array(N);last=new Float32Array(N).fill(-1e9);flash=new Float32Array(N);
+  syn=[];
+  for(let i=0;i<N;i++){
+    const xi=i%side,yi=i/side|0,out=[];
+    while(out.length<K){
+      const j=Math.random()*N|0;if(j===i||out.some(o=>o.j===j))continue;
+      const xj=j%side,yj=j/side|0;
+      if(Math.hypot(xi-xj,yi-yj)>3.2&&Math.random()<.85)continue;
+      out.push({j,w:.25+Math.random()*.35});
+    }
+    syn.push(out);
+  }
+}
+initLumen();
+const net=$('#net'),ras=$('#raster');
+let nctx=net.getContext('2d'),rctx=ras.getContext('2d'),dpr=1;
+function sizeLumen(){
+  dpr=devicePixelRatio||1;
+  for(const c of [net,ras]){const w=c.clientWidth,h=c.clientHeight;if(!w)continue;c.width=w*dpr;c.height=h*dpr;}
+  rctx.fillStyle='#071a12';rctx.fillRect(0,0,ras.width,ras.height);
+}
+const roL=new ResizeObserver(sizeLumen);roL.observe(net);
+let extra=0;
+$('#pulse').addEventListener('click',()=>{extra=25;});
+$('#lpause').addEventListener('click',()=>{lumOn=!lumOn;$('#lpause').textContent=lumOn?'Pauză':'Continuă';});
+$('#lreset').addEventListener('click',initLumen);
+$('#lauto').addEventListener('change',e=>lumAuto=e.target.checked);
+$('#inp').addEventListener('input',e=>$('#iv').textContent=e.target.value);
+$('#noise').addEventListener('input',e=>$('#nv').textContent=e.target.value);
+let evOps=0,denseOps=0,lumAuto=true;
+function step(){
+  const I=+$('#inp').value/100,nz=+$('#noise').value/100,t=stepCount++;
+  const inbox=new Float32Array(N),fired=[];
+  for(let i=0;i<N;i++){
+    if(ref[i]>0){ref[i]--;continue;}
+    const edge=(i%side===0)?1:0;
+    let drive=edge*I*.09+(Math.random()<.004+I*.006?.5:0);
+    if(extra>0&&i%side<2)drive+=.25;
+    v[i]+=-v[i]/20+drive;
+    if(v[i]>=1){v[i]=0;ref[i]=4;fired.push(i);}
+  }
+  if(extra>0)extra--;
+  for(const i of fired){
+    last[i]=t;flash[i]=1;
+    for(const s of syn[i]){
+      const w=s.w*(1+nz*randn());
+      if(ref[s.j]===0)v[s.j]+=w*.55;
+      evOps++;
+    }
+  }
+  /* plasticitate: dacă postsinapticul trage la scurt timp după presinaptic, sinapsa se întărește */
+  for(const i of fired){
+    for(let p=0;p<N;p++){
+      const dt=t-last[p];
+      if(dt>0&&dt<8)for(const s of syn[p])if(s.j===i)s.w=Math.min(1,s.w+.012);
+    }
+  }
+  if(t%10===0)for(const o of syn)for(const s of o)s.w=Math.max(.05,s.w-.0008);
+  denseOps+=N*N;
+  spikesWin.push(fired.length);
+  return fired;
+}
+function drawLumen(firedList){
+  const W=net.width,H=net.height;if(!W)return;
+  nctx.fillStyle='#071a12';nctx.fillRect(0,0,W,H);
+  const cell=W/side,pos=i=>[(i%side+.5)*cell,((i/side|0)+.5)*cell];
+  nctx.lineWidth=1.2*dpr;
+  for(let i=0;i<N;i++){const [x,y]=pos(i);for(const s of syn[i]){if(s.w<.55)continue;const [x2,y2]=pos(s.j);nctx.strokeStyle=`rgba(90,216,160,${(s.w-.5)*.9})`;nctx.beginPath();nctx.moveTo(x,y);nctx.lineTo(x2,y2);nctx.stroke();}}
+  for(let i=0;i<N;i++){
+    const [x,y]=pos(i),f=flash[i];
+    nctx.fillStyle=f>.05?`rgba(227,149,85,${.35+f*.65})`:`rgba(90,216,160,${.15+v[i]*.55})`;
+    nctx.beginPath();nctx.arc(x,y,cell*(.18+f*.12),0,7);nctx.fill();
+    flash[i]*=.82;
+  }
+  const RW=ras.width,RH=ras.height,sh=Math.max(1,Math.round(dpr*2));
+  rctx.drawImage(ras,-sh,0);
+  rctx.fillStyle='#071a12';rctx.fillRect(RW-sh,0,sh,RH);
+  rctx.fillStyle='#e39555';
+  for(const i of firedList)rctx.fillRect(RW-sh,(i+.2)/N*RH,sh,Math.max(1,RH/N*.7));
+}
+let lastStat=performance.now();
+function loopLumen(now){
+  if(lumOn&&!halted&&$('#v-lumen').classList.contains('on')){
+    let all=[];for(let k=0;k<4;k++)all=all.concat(step());
+    drawLumen(all);
+    if(now-lastStat>500){
+      const steps=spikesWin.length,sp=spikesWin.reduce((a,b)=>a+b,0);
+      $('#s-rate').textContent=Math.round(sp/(steps||1)*1000);
+      $('#s-active').textContent=Math.round(spikesWin.slice(-20).reduce((a,b)=>a+b,0)/N*100/ (20/5))+'%';
+      let ws=0;for(const o of syn)for(const s of o)ws+=s.w;
+      $('#s-w').textContent=(ws/(N*K)).toFixed(2);
+      const pct=denseOps?Math.max(.1,evOps/denseOps*100*8):0;/* ×8: o operație pe eveniment costă mai mult (rutare) */
+      $('#b-ev').style.width=Math.min(100,pct)+'%';
+      $('#e-ev').textContent=(pct<1?pct.toFixed(1):Math.round(pct))+'%';curE=pct;
+      if(lumAuto){/* homeostază: cipul își reglează singur intrarea ca să rămână în zona activă, ca un creier */
+        const rate=sp/(steps||1)*1000,iv=+$('#inp').value;let ni=iv;
+        if(rate<120)ni=Math.min(100,iv+3);else if(rate>420)ni=Math.max(0,iv-3);
+        if(ni!==iv){$('#inp').value=ni;$('#iv').textContent=ni;}
+      }
+      spikesWin=[];evOps=0;denseOps=0;lastStat=now;
+    }
+  }
+  requestAnimationFrame(loopLumen);
+}
+requestAnimationFrame(loopLumen);
+
+/* ---------- 3. ORIGO ---------- */
+const CL=[{n:'Roșu',c:[224,82,70]},{n:'Verde',c:[60,190,120]},{n:'Albastru',c:[70,140,235]}];
+let cur=0,lesson=1,log=[],lessonEx=[],fast=[],protos=[],W=null;
+function legend(){
+  $('#legend').innerHTML=CL.map((k,i)=>`<button class="cls" data-i="${i}" aria-pressed="${i===cur}"><i style="background:rgb(${k.c})"></i>${k.n}</button>`).join('');
+}
+legend();
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('.cls');if(!b)return;cur=+b.dataset.i;legend();});
+const feat=(x,y)=>{const a=(x-.5)*2,b=(y-.5)*2;return [1,a,b,a*a,b*b,a*b];};
+function resetW(){W=CL.map(()=>new Float64Array(6));}
+resetW();
+function soft(x,y){const f=feat(x,y),z=W.map(w=>w.reduce((s,wi,i)=>s+wi*f[i],0)),m=Math.max(...z),e=z.map(q=>Math.exp(q-m)),S=e.reduce((a,b)=>a+b,0);return e.map(q=>q/S);}
+function trainClassic(){
+  if(!lessonEx.length)return;
+  for(let ep=0;ep<60;ep++)for(const p of lessonEx){
+    const pr=soft(p.x,p.y),f=feat(p.x,p.y);
+    for(let c=0;c<CL.length;c++){const g=pr[c]-(c===p.c?1:0);for(let i=0;i<6;i++)W[c][i]-=.25*g*f[i];}
+  }
+}
+const SIG=.11;
+function origo(x,y){
+  const sc=CL.map(()=>0);
+  for(const p of protos){const d2=(p.x-x)**2+(p.y-y)**2,s=Math.exp(-d2/(2*(SIG+p.r)**2));if(s>sc[p.c])sc[p.c]=s;}
+  for(const p of fast){const d2=(p.x-x)**2+(p.y-y)**2,s=Math.exp(-d2/(2*SIG*SIG));if(s>sc[p.c])sc[p.c]=s;}
+  let b=0;for(let c=1;c<sc.length;c++)if(sc[c]>sc[b])b=c;
+  return {c:sc[b]<.08?-1:b,conf:sc[b]};
+}
+function consolidate(){
+  for(const p of fast){
+    let best=null,bd=1e9;
+    for(const q of protos)if(q.c===p.c){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q;}}
+    if(best&&bd<.14){best.n++;best.x+=(p.x-best.x)/best.n;best.y+=(p.y-best.y)/best.n;best.r=Math.min(.08,Math.max(best.r,bd*.5));}
+    else protos.push({x:p.x,y:p.y,c:p.c,n:1,r:0});
+  }
+  fast=[];
+}
+const pc=$('#pc'),po=$('#po');
+function sizeOrigo(){for(const c of [pc,po]){const w=c.clientWidth;if(!w)continue;c.width=c.height=Math.round(w*(devicePixelRatio||1));}drawOrigo();}
+const roO=new ResizeObserver(sizeOrigo);roO.observe(pc);
+function drawMap(cv,fn,showProtos){
+  const ctx=cv.getContext('2d'),S=cv.width;if(!S)return;
+  const G=48,cs=S/G;
+  ctx.fillStyle='#0b1e16';ctx.fillRect(0,0,S,S);
+  if(log.length)for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){
+    const r=fn((gx+.5)/G,(gy+.5)/G);
+    if(r.c<0){ctx.fillStyle='rgba(140,150,145,.18)';}
+    else{const k=CL[r.c].c;ctx.fillStyle=`rgba(${k},${.18+Math.min(1,r.conf)*.42})`;}
+    ctx.fillRect(gx*cs,gy*cs,cs+.5,cs+.5);
+  }
+  const R=S/55;
+  for(const p of log){
+    const k=CL[p.c].c,old=p.l<lesson;
+    ctx.globalAlpha=old?.55:1;
+    ctx.fillStyle=`rgb(${k})`;ctx.strokeStyle='#fff';ctx.lineWidth=R*.35;
+    ctx.beginPath();ctx.arc(p.x*S,p.y*S,R,0,7);ctx.fill();ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  if(showProtos){ctx.lineWidth=R*.4;for(const p of protos){ctx.strokeStyle=`rgb(${CL[p.c].c})`;ctx.beginPath();ctx.arc(p.x*S,p.y*S,(SIG+p.r)*S*.9,0,7);ctx.stroke();}}
+  if(!log.length){ctx.fillStyle='rgba(230,240,234,.7)';ctx.font=`${S/24}px "IBM Plex Sans",sans-serif`;ctx.textAlign='center';ctx.fillText('Apasă aici ca să pui exemple',S/2,S/2);}
+}
+function classicPred(x,y){const p=soft(x,y);let b=0;for(let c=1;c<p.length;c++)if(p[c]>p[b])b=c;return {c:b,conf:p[b]};}
+function drawOrigo(){
+  drawMap(pc,classicPred,false);
+  drawMap(po,origo,true);
+  if(log.length){
+    const ac=log.filter(p=>classicPred(p.x,p.y).c===p.c).length/log.length,ao=log.filter(p=>origo(p.x,p.y).c===p.c).length/log.length;
+    $('#acc-c').textContent=Math.round(ac*100)+'%';$('#acc-o').textContent=Math.round(ao*100)+'%';
+    $('#acc-c').style.color=ac<.8?'var(--warn)':'';
+  }else{$('#acc-c').textContent='–';$('#acc-o').textContent='–';}
+  $('#ostat').textContent=`Lecția ${lesson} · ${lessonEx.length} exemple noi · ${protos.length} amintiri consolidate`;
+}
+function addPoint(x,y,c){
+  const p={x,y,c,l:lesson};log.push(p);lessonEx.push(p);fast.push(p);trainClassic();drawOrigo();
+}
+for(const cv of [pc,po])cv.addEventListener('click',e=>{
+  if(halted){$('#ostat').textContent='Sistemul e oprit. Repornește-l din butonul de sus.';return;}
+  const r=cv.getBoundingClientRect();addPoint((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,cur);
+});
+$('#sleep').addEventListener('click',()=>{if(halted)return;consolidate();lesson++;lessonEx=[];drawOrigo();});
+$('#oreset').addEventListener('click',()=>{log=[];lessonEx=[];fast=[];protos=[];lesson=1;resetW();drawOrigo();});
+$('#demo').addEventListener('click',async()=>{
+  if(halted)return;
+  $('#oreset').click();$('#demo').disabled=true;
+  const plan=[[0,.22,.3],[0,.15,.5],[0,.28,.62],[0,.2,.75],[0,.32,.45],null,[1,.75,.3],[1,.82,.5],[1,.7,.65],[1,.85,.72],[1,.68,.45],null,[2,.5,.15],[2,.42,.1],[2,.58,.12],[2,.5,.25]];
+  for(const s of plan){
+    if(halted)break;
+    if(!s){await sleep(700);$('#sleep').click();await sleep(500);continue;}
+    cur=s[0];legend();addPoint(s[1],s[2],s[0]);await sleep(260);
+  }
+  $('#demo').disabled=false;
+});
+
+
+/* ---------- 4. nucleu cuantic ---------- */
+const QN=16;let amp=new Float64Array(QN),target=11,qit=0,qsup=false;
+function qreset(){amp=new Float64Array(QN);amp[0]=1;qit=0;qsup=false;$('#qstat').textContent='Stare inițială |0000⟩. Pasul 1: pune qubiții în superpoziție.';renderQ();}
+function renderQ(){
+  const bars=$('#qbars');
+  if(!bars.children.length){
+    bars.innerHTML=Array.from({length:QN},(_,i)=>`<button data-i="${i}" aria-label="Varianta ${i.toString(2).padStart(4,'0')}"></button>`).join('');
+    $('#qlab').innerHTML=Array.from({length:QN},(_,i)=>`<span>${i.toString(2).padStart(4,'0')}</span>`).join('');
+  }
+  [...bars.children].forEach((b,i)=>{const p=amp[i]*amp[i];b.style.height=Math.max(1.5,p*100)+'%';b.classList.toggle('tg',i===target);b.classList.toggle('amp-neg',amp[i]<0);});
+  $('#q-it').textContent=qit;$('#q-p').textContent=Math.round(amp[target]**2*100)+'%';
+  renderBell();
+}
+$('#qbars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;target=+b.dataset.i;qreset();$('#qstat').textContent=`Soluția ascunsă e acum ${target.toString(2).padStart(4,'0')}. Pornește cu superpoziția.`;});
+$('#qh').addEventListener('click',()=>{if(halted)return;amp=new Float64Array(QN).fill(1/Math.sqrt(QN));qsup=true;qit=0;$('#qstat').textContent='Toate cele 16 variante există deodată, fiecare cu 6% șansă. Acum amplifică soluția.';renderQ();});
+$('#qg').addEventListener('click',()=>{
+  if(halted)return;
+  if(!qsup){$('#qstat').textContent='Întâi superpoziția (pasul 1).';return;}
+  amp[target]*=-1;/* oracolul marchează soluția inversându-i faza */
+  const m=amp.reduce((a,b)=>a+b,0)/QN;for(let i=0;i<QN;i++)amp[i]=2*m-amp[i];/* difuzia: inversare față de medie */
+  qit++;const p=Math.round(amp[target]**2*100);
+  $('#qstat').textContent=qit<3?`Pasul ${qit}: interferența a dus soluția la ${p}%. Încă un pas.`:qit===3?`Optim! ${p}% după doar 3 pași. Măsoară acum.`:`Pas în plus: amplitudinea a trecut de vârf și scade (${p}%). Și în cuantic, prea mult strică.`;
+  renderQ();
+});
+$('#qm').addEventListener('click',()=>{
+  if(halted)return;
+  let r=Math.random(),k=0;for(;k<QN-1;k++){r-=amp[k]**2;if(r<=0)break;}
+  const ok=k===target;amp=new Float64Array(QN);amp[k]=1;qsup=false;
+  $('#qstat').textContent=`Măsurare: ${k.toString(2).padStart(4,'0')}. ${ok?'Soluția corectă! Superpoziția s-a prăbușit în răspuns.':'Nu e soluția. Superpoziția s-a prăbușit într-o variantă greșită. Încearcă cu 3 pași Grover.'}`;
+  renderQ();
+});
+$('#qr').addEventListener('click',qreset);
+
+/* doi qubiți: indice = q1*2 + q0 */
+let bs=new Float64Array([1,0,0,0]),gates=[],hist=null;
+const S2=Math.SQRT1_2;
+function g1(q,f){const n=new Float64Array(4);for(let i=0;i<4;i++){const b=(i>>q)&1,j=i^(1<<q);const [a0,a1]=b?[bs[j],bs[i]]:[bs[i],bs[j]];const [r0,r1]=f(a0,a1);n[i]+=b?r1:r0;}bs=n;}
+const H=(a,b)=>[S2*(a+b),S2*(a-b)],X=(a,b)=>[b,a],Z=(a,b)=>[a,-b];
+function cx(){const n=Float64Array.from(bs);n[1]=bs[3];n[3]=bs[1];bs=n;}
+function apply(name,fn){if(halted)return;fn();gates.push(name);hist=null;renderBell();}
+$('#bh0').addEventListener('click',()=>apply('H q0',()=>g1(0,H)));
+$('#bh1').addEventListener('click',()=>apply('H q1',()=>g1(1,H)));
+$('#bx0').addEventListener('click',()=>apply('X q0',()=>g1(0,X)));
+$('#bx1').addEventListener('click',()=>apply('X q1',()=>g1(1,X)));
+$('#bz0').addEventListener('click',()=>apply('Z q0',()=>g1(0,Z)));
+$('#bcx').addEventListener('click',()=>apply('CNOT',cx));
+$('#br').addEventListener('click',()=>{bs=new Float64Array([1,0,0,0]);gates=[];hist=null;$('#bstat').textContent='';renderBell();});
+$('#bbell').addEventListener('click',()=>{$('#br').click();apply('H q0',()=>g1(0,H));apply('CNOT',cx);$('#bstat').textContent='Stare Bell creată. Măsoară și vezi corelația perfectă.';});
+$('#bm').addEventListener('click',()=>{
+  if(halted)return;
+  hist=[0,0,0,0];for(let s=0;s<200;s++){let r=Math.random(),k=0;for(;k<3;k++){r-=bs[k]**2;if(r<=0)break;}hist[k]++;}
+  const same=hist[0]+hist[3],ent=Math.abs(bs[0]*bs[3]-bs[1]*bs[2])>.3;
+  $('#bstat').textContent=ent?`Încâlciți: ${same} din 200 de măsurători au ieșit la fel (00 sau 11). Măsori unul și îl știi instant pe celălalt.`:'Qubiții nu sunt încâlciți: rezultatele lor sunt independente. Încearcă H q0, apoi CNOT.';
+  renderBell();
+});
+const LBL=['00','01','10','11'];
+function renderBell(){
+  const el=$('#bell');if(!el)return;
+  if(!el.children.length)el.innerHTML=LBL.map(l=>`<div><div class="t"><i></i></div><div class="small">|${l[0]}${l[1]}⟩</div><div class="small mute" data-c></div></div>`).join('');
+  const idx=[0,2,1,3];/* etichetă q1q0 -> indice */
+  [...el.children].forEach((d,k)=>{const i=[0,1,2,3][k],bi=(k>>1)|((k&1)<<1);const ii=(+LBL[k][1])+2*(+LBL[k][0]);const v=hist?hist[ii]/200:bs[ii]**2;d.querySelector('i').style.height=v*100+'%';d.querySelector('[data-c]').textContent=hist?hist[ii]+'×':Math.round(v*100)+'%';});
+  $('#circ').textContent=gates.length?'Porți aplicate: '+gates.join(' → '):'Niciun pas încă. Qubiții sunt în |00⟩.';
+}
+qreset();
+
+
+/* ---------- 5. browserul ORIGO ---------- */
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DESC=['Componente care țin minte și calculează în același loc, ca sinapsele. Reduc drumul datelor și consumul.','Canale prin care circulă lumină în loc de curent. Nu se încălzesc și leagă zone îndepărtate ale cipului.','Neuroni care lucrează doar când primesc un semnal. Restul timpului consumă aproape zero.','Un mic procesor cuantic pentru căutări grele, apelat doar când avantajul √N contează.','Memoria de scurtă durată: reține exact ce s-a întâmplat azi, până la consolidarea din somn.','Microcanale cu lichid printre straturile cipului, care scot căldura.','Fiecare neuron raportează cât consumă, ca ORIGO să-și poată regla singur energia.','Traduce fiecare decizie importantă în propoziții pe care un om le poate verifica.','Straturi suprapuse ca un creier pliat: mai multe sinapse pe aceeași suprafață.','Valorile de bază, arse în hardware. Nicio învățare nu le poate rescrie.','Un circuit care rulează noaptea și mută amintirile importante în memoria profundă.','Un comutator de lumină care decide ce zone ale cipului vorbesc între ele.'];
+const slug=c=>B.comp.indexOf(c);
+let bStack=['origo://acasa'],bPos=0,bHist=[],bManualUntil=0;
+function L(u,t){return `<a data-u="${esc(u)}">${esc(t)}</a>`;}
+function bRender(u){
+  let t='',h='';
+  const m=u.match(/^origo:\/\/componente\/(\d+)$/);
+  if(u==='origo://acasa'){t='Rețeaua ORIGO';h=`<p>Bun venit în rețeaua internă a lui ORIGO. ${S.i} replici, ${S.ver-1} versiuni, ${(S.ld||0)+(S.used||0)} decizii până acum.</p><p><b>Direcția actuală:</b> ${esc(S.focus||'încă nealeasă')}</p><ul><li>${L('origo://raport','Raport live')}</li><li>${L('origo://componente','Toate componentele')}</li><li>${L('origo://decizii','Jurnalul deciziilor')}</li><li>${L('origo://valori','Valori și setări')}</li><li>${L('origo://jurnal','Ultimele replici')}</li><li>${L('origo://lumen','Cipul LUMEN')}</li><li>${L('origo://cuantic','Nucleul cuantic')}</li></ul>`;}
+  else if(u==='origo://raport'){t='Raport live';const st=halted?'Înghețat':watching?'Rulează pe alt dispozitiv (urmărești)':!infOn?'Oprit':infPaused?'Pauză':'Rulează pe acest dispozitiv';
+    const top=Object.entries(S.score||{}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const ld=S.msgs.filter(x=>/^Decizia/.test(x.title)).slice(-1)[0];
+    h=`<ul><li><b>Stare:</b> ${esc(st)}</li><li><b>Replici:</b> ${S.i}</li><li><b>Versiuni:</b> ${S.ver-1}</li><li><b>Decizii:</b> ${(S.ld||0)+(S.used||0)}</li><li><b>Auto-modificări:</b> ${S.tunes||0}</li><li><b>Timp de rulare:</b> ${esc(fmtT(S.runMs||0))}</li><li><b>Direcția actuală:</b> ${esc(S.focus||'nealeasă')}</li><li><b>ORIGO citește acum:</b> ${S.bnow?L(S.bnow,S.bnow):'nimic încă'}</li></ul><p><b>Top componente:</b> ${top.map(x=>esc(x[0])).join('; ')||'–'}</p>`+(ld?`<p><b>Ultima decizie</b><br>${esc(ld.t).replace(/\n/g,'<br>')}</p>`:'')+`<p class="small mute">${esc($('#rsync').textContent)} Pagina se actualizează singură la 5 secunde.</p>`;}
+  else if(u==='origo://componente'){t='Componente';const sc=S.score||{};h='<ul>'+B.comp.map((c,i)=>`<li>${L('origo://componente/'+i,c)} · ${sc[c]!==undefined?'scor '+sc[c].toFixed(1):'în afara proiectului acum'}</li>`).join('')+'</ul>';}
+  else if(m&&B.comp[+m[1]]){const i=+m[1],c=B.comp[i],sc=(S.score||{})[c];t=c[0].toUpperCase()+c.slice(1);h=`<p>${esc(DESC[i])}</p><p><b>Valoare servită:</b> ${esc(cat(c))} · <b>Scor:</b> ${sc!==undefined?sc.toFixed(1):'eliminată momentan'}</p><p><b>Risc tipic:</b> ${esc(B.risc[i%B.risc.length])}. <b>Soluție:</b> ${esc(B.fix[i%B.fix.length])}.</p><p>${L('origo://componente/'+((i+1)%B.comp.length),'Componenta următoare →')} · ${L('origo://componente','Toate componentele')}</p>`;}
+  else if(u==='origo://decizii'){t='Jurnalul deciziilor';const d=S.msgs.filter(x=>/^Decizia|schimbat singur/.test(x.title)).slice(-6).reverse();h=d.length?d.map(x=>`<p><b>${esc(x.title)}</b><br>${esc(x.t).replace(/\n/g,'<br>')}</p>`).join(''):'<p>Nicio decizie încă.</p>';}
+  else if(u==='origo://valori'){t='Valori și setări';h='<ul>'+VK.map(k=>`<li>${k}: ${Math.round(S.val[k]*100)}%</li>`).join('')+`</ul><p>Decide la fiecare ${S.set.interval} replici, pauză ${(S.set.pauza/1000).toFixed(1)} s. Blocat permanent: oprirea de urgență, piesele de siguranță și Siguranța sub 20%.</p>`;}
+  else if(u==='origo://jurnal'){t='Ultimele replici';const d=S.msgs.filter(x=>x.k!=='sum').slice(-8).reverse();h=d.length?d.map(x=>`<p><b>${esc(x.title)}:</b> ${esc(x.t)}</p>`).join(''):'<p>Încă nimic.</p>';}
+  else if(u==='origo://lumen'){t='Cipul LUMEN';h=`<p>64 de neuroni cu impulsuri, sinapse din memristori, auto-reglare prin homeostază. Intrarea curentă: ${esc($('#inp').value)}%.</p><p><a href="#lumen">Deschide simulatorul</a></p>`;}
+  else if(u==='origo://cuantic'){t='Nucleul cuantic';h=`<p>Superpoziție, interferență și încâlcire. Grover găsește 1 din 16 în 3 pași, față de 8 încercări în medie pentru un AI clasic.</p><p><a href="#cuantic">Deschide nucleul cuantic</a></p>`;}
+  else if(/^https?:\/\//.test(u)){t='În afara rețelei ORIGO';h=`<p>Browserul ORIGO nu poate ieși pe internetul real: pagina e izolată de siguranță.</p>`+(u.startsWith('https://')?`<p><a href="${esc(u)}" target="_blank" rel="noopener">Deschide ${esc(u)} în browserul tău</a></p>`:'');}
+  else{t='404 · Pagina nu există';h=`<p>„${esc(u)}” nu există în rețeaua ORIGO.</p><p>${L('origo://acasa','Înapoi acasă')}</p>`;}
+  return {t,h};
+}
+function bShow(){const u=bStack[bPos],r=bRender(u);$('#baddr').value=u;$('#bpage').innerHTML=`<h3>${esc(r.t)}</h3>`+r.h;}
+function bGo(u,who){
+  u=u.trim();if(!u)return;if(!/^[a-z]+:\/\//.test(u))u='origo://'+u.replace(/^\/+/,'');
+  bStack=bStack.slice(0,bPos+1);bStack.push(u);bPos=bStack.length-1;
+  bHist.unshift({u,who,t:new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});bHist=bHist.slice(0,40);
+  const m=u.match(/componente\/(\d+)$/);
+  if(who==='ORIGO')S.bnow=u;
+  if(who==='ORIGO'&&m){const c=B.comp[+m[1]];if(S.score&&S.score[c]!==undefined)S.score[c]+=.3;$('#breading').textContent=`ORIGO citește despre „${c}” și își întărește încrederea în ea (+0,3 scor).`;}
+  else $('#breading').textContent=who!=='Tu'?`ORIGO a deschis ${u}`:`Ai deschis ${u}. ORIGO așteaptă 30 de secunde, apoi navighează din nou.`;
+  $('#bh').innerHTML=bHist.map(x=>`<div><b>${esc(x.who)}</b> · ${esc(x.t)}<br>${esc(x.u)}</div>`).join('');
+  bShow();
+}
+$('#bpage').addEventListener('click',e=>{const a=e.target.closest('a[data-u]');if(!a)return;e.preventDefault();bManualUntil=Date.now()+30000;bGo(a.dataset.u,'Tu');});
+$('#bgo').addEventListener('click',()=>{bManualUntil=Date.now()+30000;bGo($('#baddr').value,'Tu');});
+$('#baddr').addEventListener('keydown',e=>{if(e.key==='Enter'){bManualUntil=Date.now()+30000;bGo($('#baddr').value,'Tu');}});
+$('#bback').addEventListener('click',()=>{if(bPos>0){bPos--;bManualUntil=Date.now()+30000;bShow();}});
+$('#bfwd').addEventListener('click',()=>{if(bPos<bStack.length-1){bPos++;bManualUntil=Date.now()+30000;bShow();}});
+$('#bhome').addEventListener('click',()=>{bManualUntil=Date.now()+30000;bGo('origo://acasa','Tu');});
+setInterval(()=>{
+  if(!$('#v-browser').classList.contains('on'))return;
+  if(bStack[bPos]==='origo://raport')bShow();
+  /* pe celălalt dispozitiv, browserul urmărește ce citește ORIGO */
+  if(watching&&$('#bauto').checked&&Date.now()>=bManualUntil&&S.bnow&&S.bnow!==bStack[bPos]&&bStack[bPos]!=='origo://raport')bGo(S.bnow,'ORIGO · alt dispozitiv');
+},5000);
+setInterval(()=>{
+  if(halted||!infOn||infPaused||!$('#bauto').checked||Date.now()<bManualUntil)return;
+  const r=Math.random();
+  const u=r<.6&&lastC?'origo://componente/'+slug(lastC):r<.75?'origo://decizii':r<.85?'origo://valori':r<.93?'origo://jurnal':'origo://acasa';
+  bGo(u,'ORIGO');
+},4500);
+bShow();
+
+
+/* ---------- sincronizare între dispozitive (baza de date privată a paginii) ---------- */
+var watching=false;
+let db=null,myDev='',lastWrite=0,dbBusy=false,lastJson='',lastRemote=0,cmdSeen=0,applyingCmd=false;
+try{myDev=localStorage.getItem('origo-dev')||Math.random().toString(36).slice(2,10);localStorage.setItem('origo-dev',myDev);}catch(e){myDev=Math.random().toString(36).slice(2,10);}
+const hm=t=>new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+function setSync(t){$('#rsync').textContent='Sincronizare: '+t;}
+async function dbSave(force){
+  if(!db||watching||dbBusy)return;
+  const j=JSON.stringify({...S,seen:0,halted});
+  if(!force&&j===lastJson)return;
+  dbBusy=true;
+  try{const now=Date.now();S.seen=now;await db.doc('origo/state').set({json:JSON.stringify({...S,halted}),seen:now,dev:myDev,halted});lastWrite=now;lastJson=j;setSync(`salvat în contul tău la ${hm(now)}. Acest dispozitiv rulează ORIGO.`);}
+  catch(e){setSync('nu s-a putut salva acum ('+(e&&e.code||'eroare')+').');}
+  dbBusy=false;
+}
+function adopt(r){
+  try{const o=JSON.parse(r.json);if(o&&Array.isArray(o.msgs)){S=o;S.val=S.val||{Eficiență:.25,Inovație:.25,Siguranță:.25,Cost:.25};S.set=S.set||{interval:10,pauza:1400,focus:.6};S.score=S.score||{};S.ms=S.ms||[];}}catch(e){return;}
+  renderSaved();autoUI();
+  if(!!r.halted!==halted){applyingCmd=true;$('#kill').click();applyingCmd=false;}
+  try{localStorage.setItem(KEY,JSON.stringify({...S,halted}));}catch(e){}
+}
+function startWatching(r){
+  watching=true;if(bStack[bPos]==='origo://acasa')bGo('origo://raport','Tu');infOn=false;infPaused=false;adopt(r);btns();
+  $('#inf').disabled=true;$('#takeover').style.display='inline-block';
+  $('#dstat').textContent='Urmărești live: ORIGO rulează pe alt dispozitiv. Te poți uita aici și îl poți opri cu „Oprire de urgență”.';
+  setSync(`urmărești alt dispozitiv · ultima actualizare ${hm(r.seen)}.`);
+}
+function takeOver(gap){
+  watching=false;$('#takeover').style.display='none';
+  if(gap>60000&&!halted)fastForward(gap);
+  renderSaved();runInf();dbSave(true);
+}
+$('#takeover').addEventListener('click',()=>takeOver(0));
+if(!window.claude)setSync('disponibilă doar când pagina e deschisă în Claude.');
+try{window.claude&&window.claude.use('db').then(d=>{
+  if(!d){setSync('indisponibilă aici. Progresul rămâne doar pe acest dispozitiv.');return;}
+  db=d;let first=true;
+  const timer=setTimeout(()=>{if(first)setSync('nu răspunde încă. Progresul se păstrează local.');},10000);
+  db.doc('origo/state').onSnapshot(snap=>{
+    if(snap.metadata.fromCache)return;
+    clearTimeout(timer);
+    if(!snap.exists){if(first&&!visitor){first=false;dbSave(true);}return;}
+    const r=snap.data();lastR=r;
+    if(visitor){first=false;adopt(r);setSync(`mod vizitator · actualizat ${hm(r.seen)}.`);return;}
+    if(r.dev===myDev){first=false;return;}
+    lastRemote=Date.now();
+    if(first){
+      first=false;
+      if(r.seen>(S.seen||0)){
+        const age=Date.now()-r.seen;
+        if(age<45000)startWatching(r);
+        else{adopt(r);takeOver(age);}
+      }else dbSave(true);
+      return;
+    }
+    if(r.seen>lastWrite){if(watching)adopt(r),setSync(`urmărești alt dispozitiv · ultima actualizare ${hm(r.seen)}.`);else startWatching(r);}
+  },()=>setSync('întreruptă. Progresul se păstrează local.'));
+  db.doc('origo/cmd').onSnapshot(snap=>{
+    if(snap.metadata.fromCache||!snap.exists)return;
+    const r=snap.data();
+    if(!cmdSeen){cmdSeen=r.at||1;return;}
+    if(!visitor&&r.dev!==myDev&&r.at>cmdSeen){cmdSeen=r.at;if(!watching&&!!r.halted!==halted){applyingCmd=true;$('#kill').click();applyingCmd=false;}}
+  },()=>{});
+}).catch(()=>setSync('indisponibilă aici.'));}catch(e){setSync('indisponibilă aici.');}
+
+/* ---------- acces public: vizitatorii doar privesc, comenzile sunt ale proprietarului ---------- */
+var visitor=false;let lastR=null;
+function enterVisitor(){
+  if(visitor)return;visitor=true;document.body.classList.add('visitor');
+  watching=true;infOn=false;infPaused=false;
+  if(lastR)adopt(lastR);
+  $('#dstat').textContent=db?'Privești ORIGO live, de pe dispozitivul proprietarului.':'Conectează-te la Claude ca să vezi ORIGO live. Până atunci vezi o demonstrație locală.';
+  if(!db){watching=false;runInf();}
+  setSync(db?'mod vizitator · doar citire.':'mod vizitator · fără conexiune la date.');
+}
+if(window.claude){try{window.claude.use('user').then(async u=>{const own=u?await u.isOwner():false;if(!own)enterVisitor();}).catch(()=>enterVisitor());}catch(e){enterVisitor();}}
+/* oprirea de urgență ajunge și la celălalt dispozitiv */
+$('#kill').addEventListener('click',()=>{
+  if(!db||applyingCmd||visitor)return;
+  if(watching){const at=Date.now();cmdSeen=at;db.doc('origo/cmd').set({halted,at,dev:myDev}).then(()=>setSync(halted?'comanda de oprire a fost trimisă.':'comanda de repornire a fost trimisă.')).catch(()=>setSync('comanda nu a putut fi trimisă.'));}
+  else dbSave(true);
+});
+setInterval(()=>{
+  if(!visitor&&watching&&lastRemote&&Date.now()-lastRemote>75000){/* celălalt dispozitiv s-a închis: acest dispozitiv preia și recuperează */
+    takeOver(Date.now()-(S.seen||Date.now()));
+  }else dbSave(false);
+},15000);
+addEventListener('pagehide',()=>dbSave(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dbSave(true);});
+
+route();
+if(S.halted)$('#kill').click();
+else if(S.seen&&Date.now()-S.seen>60000)fastForward(Date.now()-S.seen);
+runInf();
+}
+</script>
+</body>
+</html>
