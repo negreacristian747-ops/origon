@@ -1,5 +1,7 @@
 {
   "oprit": false,
   "replici_pe_runda": 2,
-  "decizie_la_fiecare_runde": 3
+  "decizie_la_fiecare_runde": 3,
+  "cuantic_real": true,
+  "max_rulari_reale_pe_luna": 20
 }

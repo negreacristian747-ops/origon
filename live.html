@@ -53,6 +53,8 @@ header a{color:#f0b07a}
 </div>
 <style>.fisa{background:#0e4a33;color:#eaf5ee;border-radius:16px;padding:22px;margin-bottom:18px}.fisa h2{font-size:clamp(24px,4vw,34px);margin:4px 0 8px}.fisa .ey{color:#f0b07a;font-weight:600;margin:0}.fisa p{color:#cfe5d8;max-width:70ch}.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:10px}.fg h3{font-size:17px;color:#f0b07a;margin-bottom:6px}.fg ul{margin:0;padding-left:18px;color:#eaf5ee}.fg li{margin-bottom:5px}</style>
 <section class="fisa" id="fisa" hidden><p class="ey" id="f-ey"></p><h2 id="f-nume"></h2><p id="f-rez"></p><div class="fg"><div><h3>Componente</h3><ul id="f-comp"></ul></div><div><h3>Decizii cheie</h3><ul id="f-dec"></ul></div><div><h3>Siguranță</h3><ul id="f-sig"></ul></div><div><h3>Următorii pași</h3><ul id="f-pasi"></ul></div></div></section>
+<style>.qbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}.qbox h2{font-size:24px;margin-bottom:6px}.qst{font-weight:600;color:var(--cu);margin:0 0 12px}.qexp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.qe{border:1px solid var(--line);border-radius:12px;padding:12px}.qe b{font-family:"Chakra Petch",sans-serif}.qe .real{color:var(--gr);font-weight:600}.hist{display:flex;align-items:flex-end;gap:3px;height:60px;margin:8px 0 2px}.hist i{flex:1;background:var(--cu);border-radius:3px 3px 0 0;min-height:2px}.hist.r i{background:var(--gr)}.hl{display:flex;gap:3px;font-size:10px;color:var(--mute)}.hl span{flex:1;text-align:center}</style>
+<section class="qbox" id="qbox" hidden><h2>ORIGO pe un calculator cuantic real</h2><p class="qst" id="q-st"></p><div class="qexp" id="q-exp"></div><p class="small">Portocaliu = simulator. Verde = rezultatul măsurat pe qubiți reali, la IBM Quantum. Pe qubiții reali apare și „zgomot”: rezultate greșite cauzate de fizica reală, de aceea scorul real e de obicei mai mic.</p></section>
 <div class="grid">
 <div class="card"><h2>Ce discută Nova și Axon</h2><div id="msgs"><p class="small">Se încarcă…</p></div></div>
 <div>
@@ -79,6 +81,15 @@ function render(S){
   $('#vals').replaceChildren(...Object.entries(S.valori||{}).map(([k,v])=>{const d=el('div','bar');const t=el('div','t');const i=el('i');i.style.width=Math.max(0,Math.min(100,+v||0))+'%';t.append(i);d.append(el('span',null,k),t,el('span',null,(+v||0)+'%'));return d;}));
   if(S.fisa){const f=S.fisa;$('#fisa').hidden=false;$('#f-ey').textContent=`Fișa finală · versiunea ${f.versiune} · rescrisă ${ago(f.t)}`;$('#f-nume').textContent=f.nume||'ORIGO';$('#f-rez').textContent=f.rezumat||'';
     for(const [id,arr] of [['#f-comp',f.componente],['#f-dec',f.decizii_cheie],['#f-sig',f.siguranta],['#f-pasi',f.urmatorii_pasi]])$(id).replaceChildren(...(arr||[]).map(x=>el('li',null,x)));}
+  const Q=S.cuantic;
+  if(Q&&Q.experimente&&Q.experimente.length){$('#qbox').hidden=false;$('#q-st').textContent=Q.stare_real||'';
+    const hist=(c,n,cls)=>{const ks=Array.from({length:2**n},(_,k)=>k.toString(2).padStart(n,'0'));const tot=Object.values(c||{}).reduce((a,b)=>a+b,0)||1;const h=el('div','hist'+(cls?' '+cls:''));const lab=el('div','hl');for(const k of ks){const i=el('i');i.style.height=((c&&c[k]||0)/tot*100)+'%';i.title=k;h.append(i);lab.append(el('span',null,k));}return [h,lab];};
+    const NAME={grover:'Căutare Grover',bell:'Încâlcire Bell',ghz:'Încâlcire GHZ',superpozitie:'Superpoziție'};
+    $('#q-exp').replaceChildren(...Q.experimente.slice(-4).reverse().map(e=>{const d=el('div','qe');d.append(el('b',null,`#${e.id} · ${NAME[e.tip]||e.tip} · ${e.qubiti} qubiți${e.tinta?' · țintă '+e.tinta:''}`),el('div','small',`${e.motiv} (ales de ${e.ales_de}) · ${ago(e.t)}`),el('div','small','Așteptat: '+e.asteptat));
+      d.append(el('div','small',`Simulator: scor ${Math.round((e.scor_sim||0)*100)}%`),...hist(e.sim,e.qubiti));
+      if(e.real){d.append(el('div','real',`Calculator cuantic real (${e.real.backend}): scor ${Math.round(e.real.scor*100)}%`),...hist(e.real.counts,e.qubiti,'r'));}
+      else if(e.trimis_real)d.append(el('div','real',`Trimis pe ${e.trimis_real}, așteaptă la coadă…`));
+      return d;}));}
   const ds=(S.decizii||[]).slice(-5).reverse();
   if(ds.length)$('#decs').replaceChildren(...ds.map(x=>{const d=el('div','dec');d.append(el('b',null,x.directie||'Decizie'),el('div',null,x.decizie),el('div','small',`Motiv: ${x.motiv} · ${ago(x.t)}${x.local?' · motor local':''}`));d.lastChild.style.color='#cfe5d8';return d;}));
 }

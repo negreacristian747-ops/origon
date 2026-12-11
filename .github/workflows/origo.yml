@@ -35,6 +35,20 @@ jobs:
         run: node origo.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Laboratorul cuantic (simulator + calculator cuantic IBM real)
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          pip install --quiet -r requirements.txt
+          python quantum.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+          IBM_QUANTUM_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
       - name: Salvează ce a gândit
         run: |
           git config user.name "ORIGO"
