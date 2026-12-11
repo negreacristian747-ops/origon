@@ -96,6 +96,18 @@ try {
     S.decizii.push({ t: now(), local: rr.local || undefined, decizie: String(o.decizie || '').slice(0, 300), motiv: String(o.motiv || '').slice(0, 300), directie: S.directie, valori: V });
     log(`Decizia #${S.decizii.length}: ${S.directie}`);
   }
+  // Fișa finală: o dată pe zi, ORIGO rescrie cea mai bună versiune a sistemului de până acum
+  const ultima = S.fisa ? Date.parse(S.fisa.t) : 0;
+  if (!aiBlocat && Date.now() - ultima > 23.5 * 3600e3 && S.mesaje.length >= 4) {
+    try {
+      const dec = S.decizii.slice(-10).map(d => `- ${d.decizie} (motiv: ${d.motiv}; direcție: ${d.directie})`).join('\n');
+      const raw = await ask(`Ești ORIGO. Scrie FIȘA FINALĂ actualizată a sistemului pe care l-ai proiectat cu NOVA și AXON: ${TEMA}.\nFișa anterioară: ${S.fisa ? JSON.stringify({ rezumat: S.fisa.rezumat, componente: S.fisa.componente }) : '(niciuna, aceasta e prima)'}\nDeciziile tale recente:\n${dec || '(încă niciuna)'}\nConversația recentă:\n${istoric(16)}\nValorile tale: ${JSON.stringify(S.valori)}.\n\nPăstrează ce a rămas valabil, actualizează ce s-a schimbat. Răspunde DOAR cu JSON valid, în română cu diacritice, text simplu:\n{"nume":"numele sistemului, max 5 cuvinte","rezumat":"2-3 propoziții pe înțelesul oricui","componente":["4-6 componente, fiecare max 15 cuvinte"],"decizii_cheie":["3-4 decizii importante"],"siguranta":["2-3 reguli de siguranță"],"urmatorii_pasi":["3 pași"]}`);
+      const f = JSON.parse((raw.match(/\{[\s\S]*\}/) || [raw])[0]);
+      const L = (a, n) => (Array.isArray(a) ? a : []).slice(0, n).map(x => String(x).slice(0, 200));
+      S.fisa = { t: now(), versiune: (S.fisa?.versiune || 0) + 1, nume: String(f.nume || 'ORIGO').slice(0, 80), rezumat: String(f.rezumat || '').slice(0, 600), componente: L(f.componente, 6), decizii_cheie: L(f.decizii_cheie, 4), siguranta: L(f.siguranta, 3), urmatorii_pasi: L(f.urmatorii_pasi, 3) };
+      log(`Fișa finală, versiunea ${S.fisa.versiune}, a fost rescrisă.`);
+    } catch (e) { log('Fișa finală nu a putut fi scrisă acum: ' + String(e.message || e).slice(0, 120)); }
+  }
   S.stare = aiBlocat ? 'Gândește cu motorul local (AI-ul se odihnește)' : 'Gândește în cloud cu AI';
   log(`Runda ${S.runde} gata (${aiBlocat ? 'motor local' : S.model}).`);
 } catch (e) {

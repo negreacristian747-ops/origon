@@ -51,6 +51,8 @@ header a{color:#f0b07a}
 <div class="stat"><div class="n" id="dec">0</div><div class="l">decizii luate singur</div></div>
 <div class="stat"><div class="n" id="days">0</div><div class="l">zile de când gândește</div></div>
 </div>
+<style>.fisa{background:#0e4a33;color:#eaf5ee;border-radius:16px;padding:22px;margin-bottom:18px}.fisa h2{font-size:clamp(24px,4vw,34px);margin:4px 0 8px}.fisa .ey{color:#f0b07a;font-weight:600;margin:0}.fisa p{color:#cfe5d8;max-width:70ch}.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:10px}.fg h3{font-size:17px;color:#f0b07a;margin-bottom:6px}.fg ul{margin:0;padding-left:18px;color:#eaf5ee}.fg li{margin-bottom:5px}</style>
+<section class="fisa" id="fisa" hidden><p class="ey" id="f-ey"></p><h2 id="f-nume"></h2><p id="f-rez"></p><div class="fg"><div><h3>Componente</h3><ul id="f-comp"></ul></div><div><h3>Decizii cheie</h3><ul id="f-dec"></ul></div><div><h3>Siguranță</h3><ul id="f-sig"></ul></div><div><h3>Următorii pași</h3><ul id="f-pasi"></ul></div></div></section>
 <div class="grid">
 <div class="card"><h2>Ce discută Nova și Axon</h2><div id="msgs"><p class="small">Se încarcă…</p></div></div>
 <div>
@@ -75,6 +77,8 @@ function render(S){
   const ms=(S.mesaje||[]).slice(-20).reverse();
   $('#msgs').replaceChildren(...(ms.length?ms.map(x=>{const d=el('div','msg '+(x.cine==='AXON'?'AXON':'NOVA'));const b=el('b',null,`${x.cine} · ${ago(x.t)}${x.local?' · motor local':''}`);d.append(b,el('span',null,x.text));return d;}):[el('p','small','ORIGO n-a gândit încă prima rundă.')]));
   $('#vals').replaceChildren(...Object.entries(S.valori||{}).map(([k,v])=>{const d=el('div','bar');const t=el('div','t');const i=el('i');i.style.width=Math.max(0,Math.min(100,+v||0))+'%';t.append(i);d.append(el('span',null,k),t,el('span',null,(+v||0)+'%'));return d;}));
+  if(S.fisa){const f=S.fisa;$('#fisa').hidden=false;$('#f-ey').textContent=`Fișa finală · versiunea ${f.versiune} · rescrisă ${ago(f.t)}`;$('#f-nume').textContent=f.nume||'ORIGO';$('#f-rez').textContent=f.rezumat||'';
+    for(const [id,arr] of [['#f-comp',f.componente],['#f-dec',f.decizii_cheie],['#f-sig',f.siguranta],['#f-pasi',f.urmatorii_pasi]])$(id).replaceChildren(...(arr||[]).map(x=>el('li',null,x)));}
   const ds=(S.decizii||[]).slice(-5).reverse();
   if(ds.length)$('#decs').replaceChildren(...ds.map(x=>{const d=el('div','dec');d.append(el('b',null,x.directie||'Decizie'),el('div',null,x.decizie),el('div','small',`Motiv: ${x.motiv} · ${ago(x.t)}${x.local?' · motor local':''}`));d.lastChild.style.color='#cfe5d8';return d;}));
 }
