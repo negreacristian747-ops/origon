@@ -4,9 +4,13 @@ on:
   schedule:
     - cron: '7,37 * * * *'   # de două ori pe oră, la nesfârșit
   workflow_dispatch:          # buton „Run workflow” pentru pornire manuală
+  push:
+    branches: [main]          # rulează și când se schimbă fișierele proiectului
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: origo
@@ -15,8 +19,15 @@ concurrency:
 jobs:
   gandeste:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      # Proiectul e creat cu SHA-256, așa că îl copiem direct cu git (actions/checkout nu îl suportă)
+      - name: Ia proiectul
+        run: git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,3 +41,13 @@ jobs:
           git config user.email "origo@users.noreply.github.com"
           git add state.json
           git diff --cached --quiet || (git commit -m "ORIGO: runda nouă" && git push)
+      # Publică site-ul (merge după ce Pages e setat pe „GitHub Actions” în Settings → Pages)
+      - name: Pregătește site-ul
+        uses: actions/upload-pages-artifact@v4
+        continue-on-error: true
+        with:
+          path: .
+      - name: Publică site-ul
+        id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
