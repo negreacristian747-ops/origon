@@ -206,6 +206,25 @@
     "text": "Experimentul #1 (grover, 2 qubiți) pe simulator: scor 1.0."
    }
   ],
-  "stare_real": "Fără cheie IBM: rulează doar pe simulator"
+  "stare_real": "Fără cheie IBM: rulează doar pe simulator",
+  "prima_rulare_reala": {
+   "t": "2026-12-12T00:35:14Z",
+   "cip": "Tuna-9",
+   "laborator": "QuTech / Quantum Inspire (Delft, Olanda)",
+   "job": 1859343,
+   "tip": "grover",
+   "qubiti": 2,
+   "tinta": "10",
+   "shots": 8192,
+   "durata_s": 4.38,
+   "probabilitati": {
+    "00": 0.127,
+    "01": 0.009,
+    "10": 0.846,
+    "11": 0.019
+   },
+   "scor": 0.846,
+   "scor_simulator": 1.0
+  }
  }
 }
