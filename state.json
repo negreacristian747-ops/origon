@@ -342,6 +342,21 @@
     },
     "evidenta": "La fel (00 sau 11): 97%",
     "scor_sim": 1
+   },
+   {
+    "t": "2026-12-12T01:15:34Z",
+    "cip": "Tuna-9",
+    "tip": "ghz9",
+    "eticheta": "Încâlcire GHZ pe 9 qubiți",
+    "qubiti": 9,
+    "asteptat": "doar 000000000 sau 111111111",
+    "probabilitati": {
+     "000000000": 0.377,
+     "111111111": 0.163,
+     "restul (zgomot)": 0.46
+    },
+    "evidenta": "Stările corecte (toți 0 / toți 1): 54% · restul e zgomot",
+    "scor_sim": 1.0
    }
   ]
  }
